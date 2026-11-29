@@ -1,0 +1,324 @@
+<title>Fedspend Data Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column of findings, each a numbered-free section with one chart or table; framings as a comparison grid. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --fg: #17202b; --muted: #5a6472; --line: #dde1e7;
+  --accent: #1d4f91; --hot: #c2410c; --bar: #b8c4d4; --tint: #eaf0f8;
+  --sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161d; --surface: #18202a; --fg: #e6eaf0; --muted: #9aa5b3; --line: #2a3441;
+  --accent: #7fa8e6; --hot: #f08a54; --bar: #3a4a5e; --tint: #1c2836; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11161d; --surface: #18202a; --fg: #e6eaf0; --muted: #9aa5b3; --line: #2a3441;
+  --accent: #7fa8e6; --hot: #f08a54; --bar: #3a4a5e; --tint: #1c2836; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 64px; }
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 44px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: 1.45rem; font-weight: 800; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 12px; }
+.meta { color: var(--muted); font-size: 0.95rem; }
+section { display: grid; gap: 14px; }
+.lede { font-size: 1.06rem; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; }
+.stat b { font-family: var(--mono); font-size: 1.5rem; font-weight: 500; color: var(--accent); }
+.stat span { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 14px 8px; display: grid; gap: 6px; min-width: 0; }
+.chart .cap { font-size: 0.9rem; color: var(--muted); }
+.chart svg { width: 100%; height: auto; display: block; }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .base { stroke: var(--muted); stroke-width: 1; }
+svg .ref { stroke: var(--hot); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .reftxt { fill: var(--hot); font: 500 11px var(--mono); }
+svg .ax { fill: var(--muted); font: 11px var(--mono); }
+svg .val { fill: var(--fg); font: 600 12px var(--mono); }
+svg .bar { fill: var(--bar); }
+svg .bar.hi { fill: var(--accent); }
+.tbl { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+tr:last-child td { border-bottom: 0; }
+td.r, th.r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up { color: var(--hot); font-weight: 600; }
+.hbars { display: grid; gap: 8px; }
+.hrow { display: grid; grid-template-columns: 7.5rem 1fr 3.5rem; gap: 10px; align-items: center; font-size: 0.92rem; }
+.htrack { background: var(--tint); border-radius: 3px; height: 18px; overflow: hidden; }
+.hfill { height: 100%; background: var(--bar); }
+.hfill.hi { background: var(--accent); }
+.hrow .r { font-family: var(--mono); text-align: right; }
+.note { border-left: 3px solid var(--hot); background: var(--surface); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 0.93rem; color: var(--fg); }
+.note b { color: var(--hot); }
+ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; max-width: 70ch; }
+code { font-family: var(--mono); font-size: 0.86em; background: var(--tint); padding: 1px 5px; border-radius: 4px; }
+.frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.frame { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.frame .tag { font-family: var(--mono); font-size: 0.75rem; color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; }
+.frame dl { margin: 0; display: grid; gap: 8px; font-size: 0.92rem; }
+.frame dt { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.frame dd { margin: 0; }
+.fit { display: inline-block; font-family: var(--mono); font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--accent); }
+.fit.warn { color: var(--hot); }
+.pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 4px; font-size: 0.9rem; }
+.step b { font-size: 0.95rem; }
+.step span { color: var(--muted); }
+ol.decide { margin: 0; padding-left: 1.3rem; display: grid; gap: 8px; max-width: 70ch; }
+footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.hrow.wide { grid-template-columns: 12rem 1fr 3.5rem; }
+@media (max-width: 520px) { .hrow { grid-template-columns: 5.5rem 1fr 3rem; } .hrow.wide { grid-template-columns: 7.5rem 1fr 3rem; } }
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">CS-GY 6513 Big Data · Final project · Team meeting prep</div>
+    <h1>What the federal spending data says</h1>
+    <p class="meta">First pass over the USAspending data on NYU Dataproc, run on 29 Nov 2026 with Spark. The goal is to pick a problem to frame the project around. We present on Wed 9 Dec at 7:15 PM.</p>
+  </header>
+
+  <section>
+    <h2>The data we have</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Dataset</th><th class="r">Size</th><th class="r">Rows</th><th class="r">Columns</th><th>Covers</th></tr></thead>
+      <tbody>
+        <tr><td>Contracts (one row per contract action)</td><td class="r">1.4 GB</td><td class="r">26.6M</td><td class="r">25</td><td>Jan 2022 – Dec 2025</td></tr>
+        <tr><td>Assistance: grants, loans, direct payments</td><td class="r">1.0 GB</td><td class="r">23.5M</td><td class="r">23</td><td>Jan 2022 – Dec 2025</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Only FY2023, FY2024 and FY2025 are complete.</b> The federal fiscal year runs October to September. FY2022 is missing Oct–Dec 2021 and FY2026 stops at Dec 2025.</li>
+      <li><b>Assistance is dominated by benefit payments.</b> Social Security, Medicare and Medicaid make up most of the $15.8T. Any grants analysis has to filter them out. Loans show $0 obligated, because loan face value is in a column we did not load.</li>
+      <li><b>Most columns are complete.</b> In FY2024 contracts, bid count is empty on 68% of rows, place of performance on 7%, and action type on 81% (it is blank on original awards, by design). In assistance, the recipient ID is empty on 65% of rows, mostly payments to individuals.</li>
+      <li><b>The <code>raw/</code> folder on HDFS is empty.</b> Only the Parquet output exists, so we can't rebuild cleaning from source without downloading again. We should ask how the Parquet was made.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding</div>
+    <h2>Contract terminations spiked in 2025</h2>
+    <p class="lede">Contracts terminated "for convenience" (the government cancels, the contractor did nothing wrong) jumped from about 880 a month to over 4,000 a month starting February 2025.</p>
+    <div class="chart">
+      <div class="cap">Terminations for convenience per month, all agencies except GSA. GSA is excluded because it closes thousands of routine orders this way every year.</div>
+      <div id="c-term"></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Agency</th><th class="r">FY2024</th><th class="r">FY2025</th><th class="r">Change</th></tr></thead>
+      <tbody>
+        <tr><td>Health and Human Services</td><td class="r">125</td><td class="r">2,929</td><td class="r up">23×</td></tr>
+        <tr><td>Agency for International Development</td><td class="r">327</td><td class="r">2,334</td><td class="r up">7×</td></tr>
+        <tr><td>Treasury</td><td class="r">30</td><td class="r">869</td><td class="r up">29×</td></tr>
+        <tr><td>U.S. Agency for Global Media</td><td class="r">10</td><td class="r">629</td><td class="r up">63×</td></tr>
+        <tr><td>Education</td><td class="r">3</td><td class="r">269</td><td class="r up">90×</td></tr>
+        <tr><td>Defense</td><td class="r">8,443</td><td class="r">12,960</td><td class="r">1.5×</td></tr>
+      </tbody>
+    </table></div>
+    <div class="chart">
+      <div class="cap">Share of each agency's active contracts terminated for convenience in FY2025 (agencies with 100+ terminations).</div>
+      <div class="hbars" id="c-share"></div>
+    </div>
+    <ul>
+      <li><b>Who lost contracts:</b> Chemonics, USAID's largest implementer ($108M pulled back), Boeing ($57M), ICF, Deloitte (109 contracts), Gartner (103) and Politico (162 subscriptions).</li>
+      <li><b>Where:</b> terminations for work in DC rose from 384 to 2,961, Maryland from 418 to 2,278, and Virginia from 676 to 2,160. Mississippi jumped from 74 to 2,007, which needs a closer look.</li>
+      <li><b>What:</b> management consulting terminations went from 86 to 2,879.</li>
+      <li><b>After FY2025:</b> October 2025 still had 1,861 terminations, about twice normal, before falling back near baseline in November and December.</li>
+    </ul>
+    <p>Money pulled back from contracts (all negative obligations) rose from $40.8B in FY2024 to $55.9B in FY2025.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding</div>
+    <h2>Grants were cut too, then new grants nearly stopped</h2>
+    <p class="lede">The same pattern shows up in the assistance data. Some agencies rushed grant money out the door just before the January 2025 transition, then new grants almost stopped a year later.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>New grant money, October to December ($B)</th><th class="r">FY2024</th><th class="r">FY2025</th><th class="r">FY2026</th></tr></thead>
+      <tbody>
+        <tr><td>Commerce</td><td class="r">1.44</td><td class="r">18.55</td><td class="r up">0.02</td></tr>
+        <tr><td>Energy</td><td class="r">1.18</td><td class="r">12.50</td><td class="r up">0.14</td></tr>
+        <tr><td>Environmental Protection Agency</td><td class="r">1.52</td><td class="r">10.62</td><td class="r up">0.89</td></tr>
+        <tr><td>Homeland Security</td><td class="r">12.90</td><td class="r">17.92</td><td class="r up">2.63</td></tr>
+        <tr><td>Transportation</td><td class="r">10.01</td><td class="r">33.40</td><td class="r up">13.05</td></tr>
+        <tr><td>Agency for International Development</td><td class="r">1.30</td><td class="r">1.25</td><td class="r up">0.05</td></tr>
+        <tr><td>Health and Human Services</td><td class="r">201.6</td><td class="r">218.3</td><td class="r">246.6</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><b>Full-year grant money:</b> USAID fell from $10.0B in FY2024 to $2.3B in FY2025 (−77%), and Justice from $4.7B to $2.7B (−44%).</li>
+      <li><b>New grants:</b> the number of new grant awards fell from 220,695 in FY2023 to 164,678 in FY2025 (−25%).</li>
+      <li><b>Exception:</b> HHS grant money kept rising, because Medicaid payments to states dominate it.</li>
+    </ul>
+    <div class="note"><b>Check before presenting.</b> The October–November 2025 federal shutdown and late reporting both depress FY2026 first-quarter numbers. Grant deobligations are dominated by routine Medicaid adjustments, so they are not a clean signal of cuts on their own.</div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding</div>
+    <h2>Agencies rush to spend in September</h2>
+    <p class="lede">In an average fiscal year, September brings in about $141B of contract obligations, more than twice a typical month. The last week of September alone is 7–10% of the whole year.</p>
+    <div class="chart">
+      <div class="cap">Average contract obligations per month, $B, FY2022–2025 adjusted for the partial years. The dashed line is the average month.</div>
+      <div id="c-sept"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>35%</b><span>of the State Department's yearly contract dollars go out in September</span></div>
+      <div class="stat"><b>29%</b><span>for Homeland Security; USAID 26%, Interior 25%</span></div>
+      <div class="stat"><b>10.4%</b><span>of FY2025 contract dollars landed in the final week, up from 7.4% in FY2023</span></div>
+    </div>
+    <div class="note"><b>A hypothesis that did not hold.</b> September money is not less competed: about 28% of new-award dollars go out uncompeted in September, roughly the yearly average. The least competed months are October to December, peaking at 37% in December.</div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding</div>
+    <h2>Less competition, more cost growth after award</h2>
+    <p class="lede">About 31% of contract dollars (FY2022–2025) were not competed. Where contracts were competed, fewer bidders means more of them grow well beyond their starting value.</p>
+    <div class="stats">
+      <div class="stat"><b>$954B</b><span>of $3.04T in contract dollars went out "not competed" or "not available for competition"</span></div>
+      <div class="stat"><b>22%</b><span>of competed dollars (where bid counts are recorded) went to contracts with a single bid</span></div>
+      <div class="stat"><b>3.6×</b><span>more scope growth per starting dollar for not-competed contracts (52%) than fully competed ones (15%)</span></div>
+    </div>
+    <div class="chart">
+      <div class="cap">Share of fully competed contracts that grew more than 50% after award, by number of bids. Contracts awarded FY2022–2023 with a starting value of $100K or more.</div>
+      <div class="hbars" id="c-bids"></div>
+    </div>
+    <p>Of the $456B these contracts grew by, $295B was planned (option years and incremental funding). $129B came from change orders and other scope changes, which is closer to true cost growth. The biggest single case: a not-competed Lockheed Martin aircraft contract that started at $1.05B and added $15.4B in scope changes.</p>
+    <div class="note"><b>Limit of this measure.</b> A real overrun needs the contract's original estimated total value (<code>base_and_all_options_value</code>), which is in USAspending's full files but not in our 25 columns.</div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding</div>
+    <h2>Many federal markets are dominated by a few firms</h2>
+    <p class="lede">Of the 91 industries with more than $1B in FY2024 contracts, 22 are highly concentrated (HHI of 2,500 or more, the antitrust threshold). Those 22 account for $141B.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Industry (NAICS)</th><th class="r">FY2024 $B</th><th class="r">Vendors</th><th class="r">Top firm share</th></tr></thead>
+      <tbody>
+        <tr><td>Guided missile and space vehicle manufacturing (336414)</td><td class="r">34.7</td><td class="r">59</td><td class="r">46%</td></tr>
+        <tr><td>Direct health and medical insurance carriers (524114)</td><td class="r">43.9</td><td class="r">96</td><td class="r">46%</td></tr>
+        <tr><td>Pharmaceutical preparation manufacturing (325412)</td><td class="r">16.6</td><td class="r">317</td><td class="r">54%</td></tr>
+        <tr><td>Military armored vehicles and tanks (336992)</td><td class="r">12.4</td><td class="r">350</td><td class="r">39%</td></tr>
+        <tr><td>Small arms ammunition (332992)</td><td class="r">2.5</td><td class="r">85</td><td class="r">85%</td></tr>
+      </tbody>
+    </table></div>
+    <p>These numbers understate concentration, because the same company appears under several names (next finding).</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">Finding</div>
+    <h2>The data needs real cleaning</h2>
+    <ul>
+      <li><b>One company, several names.</b> "LOCKHEED MARTIN CORPORATION" and "LOCKHEED MARTIN CORP" are counted separately, as are "RAYTHEON COMPANY" and "RTX CORPORATION". Merging them is entity resolution, a real cleaning task.</li>
+      <li><b>$214B of contracts have no place-of-performance state.</b></li>
+      <li><b>13.4M awards have no bid count</b> (<code>number_of_offers_received</code> is empty), mostly orders placed under existing contracts.</li>
+      <li><b>Partial fiscal years</b> skew any pooled comparison unless adjusted, as the September chart is.</li>
+    </ul>
+    <p>Data profiling and cleaning is an explicit course objective, so this work counts toward the grade.</p>
+  </section>
+
+  <section>
+    <h2>Possible ways to frame the project</h2>
+    <p>Each framing is written for the business-report audience the rubric asks for. They can combine: one as the main question, others as chapters.</p>
+    <div class="frames">
+      <div class="frame">
+        <div class="tag">A · The 2025 federal pullback · current lean</div>
+        <h3>Who lost federal money in 2025, and what was cut?</h3>
+        <dl>
+          <dt>Audience</dt><dd>Contractors, universities and nonprofits judging their exposure; investors; policy analysts.</dd>
+          <dt>Analysis</dt><dd>Contract terminations and grant slowdowns by agency, program, industry, company and state, against the FY2023–24 baseline. Uses both datasets.</dd>
+          <dt>ML</dt><dd>Score each active contract or grant on how closely it resembles the ones that were cut.</dd>
+          <dt>Data fit</dt><dd><span class="fit">Works with data we have</span>; full FY2026 makes it stronger</dd>
+        </dl>
+      </div>
+      <div class="frame">
+        <div class="tag">B · Competition and value</div>
+        <h3>How much money skips real competition, and what does it cost later?</h3>
+        <dl>
+          <dt>Audience</dt><dd>An Inspector General or congressional oversight office.</dd>
+          <dt>Analysis</dt><dd>Cost growth by competition type, bid count, agency and award type; single-bid "competitions"; market concentration as a chapter.</dd>
+          <dt>ML</dt><dd>Predict at award time whether a contract will grow more than 25%, and flag it.</dd>
+          <dt>Data fit</dt><dd><span class="fit warn">Best with more columns and years</span></dd>
+        </dl>
+      </div>
+      <div class="frame">
+        <div class="tag">C · The September rush</div>
+        <h3>How much is spent in the final weeks, and is it worse value?</h3>
+        <dl>
+          <dt>Audience</dt><dd>A budget office (OMB) or a fiscal policy think tank.</dd>
+          <dt>Analysis</dt><dd>Year-end share by agency over time; whether September awards grow or get cancelled more often.</dd>
+          <dt>ML</dt><dd>A weak fit on its own.</dd>
+          <dt>Data fit</dt><dd><span class="fit">Works with data we have</span>, but best as a chapter in A or B</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Work any framing needs</h2>
+    <div class="pipe">
+      <div class="step"><b>Ingest (bronze)</b><span>Download USAspending archive files into storage, untouched.</span></div>
+      <div class="step"><b>Clean (silver)</b><span>Spark: pick columns, fix types, merge company names, remove duplicates, write Parquet by fiscal year.</span></div>
+      <div class="step"><b>Summarize (gold)</b><span>Spark: award-level rollup plus agency, industry, company and month tables.</span></div>
+      <div class="step"><b>Model</b><span>Spark MLlib: train, test on later years, write predictions as a gold table.</span></div>
+      <div class="step"><b>Query and report</b><span>SQL over gold tables (Athena, Hive or Trino), charts, written analysis.</span></div>
+    </div>
+    <p>Kafka only belongs if the framing includes reacting to new awards as they are posted, for example scoring each new contract's risk overnight. Otherwise a scheduled nightly batch job is simpler and easier to justify.</p>
+  </section>
+
+  <section>
+    <h2>To decide at the meeting</h2>
+    <ol class="decide">
+      <li>Which framing is the main question, and which become chapters?</li>
+      <li>Do we need more data: earlier years, or more columns such as the contract's original estimated value and award descriptions? That decides whether we stay on Dataproc or move to AWS.</li>
+      <li>How was the current Parquet produced, and are the raw files saved anywhere?</li>
+      <li>Kafka: is there a real "new awards" use case in our framing?</li>
+      <li>Who owns which part: pipeline, analysis and ML, charts and report, slides.</li>
+    </ol>
+  </section>
+
+  <footer>Source: USAspending.gov contract and assistance transactions, as loaded on NYU Dataproc (fy2022–2026 Parquet). Figures from Spark queries run 29 Nov 2026; obligations are sums of <code>federal_action_obligation</code>. Cost growth covers contracts with a base award in FY2022–2023 of $100K or more.</footer>
+</main>
+
+<script>
+function vbars(el, rows, o) {
+  const W = 640, H = 230, ml = 46, mr = 10, mt = 22, mb = 30;
+  const iw = W - ml - mr, ih = H - mt - mb, bw = iw / rows.length;
+  const y = v => mt + ih - (v / o.max) * ih;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+  o.ticks.forEach(t => { s += `<line class="grid" x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${ml - 6}" y="${y(t) + 4}" text-anchor="end">${o.tf(t)}</text>`; });
+  rows.forEach((r, i) => {
+    const x = ml + i * bw + bw * 0.14, w = bw * 0.72, top = y(r.v);
+    s += `<rect class="bar${r.hi ? ' hi' : ''}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${(mt + ih - top).toFixed(1)}"><title>${r.t}: ${o.vf(r.v)}</title></rect>`;
+    if (r.l) s += `<text class="ax" x="${(x + w / 2).toFixed(1)}" y="${H - mb + 17}" text-anchor="middle">${r.l}</text>`;
+    if (r.show) s += `<text class="val" x="${(x + w / 2).toFixed(1)}" y="${(top - 6).toFixed(1)}" text-anchor="middle">${o.vf(r.v)}</text>`;
+  });
+  if (o.ref) s += `<line class="ref" x1="${ml}" x2="${W - mr}" y1="${y(o.ref.v)}" y2="${y(o.ref.v)}"/><text class="reftxt" x="${ml + 6}" y="${y(o.ref.v) - 6}">${o.ref.label}</text>`;
+  s += `<line class="base" x1="${ml}" x2="${W - mr}" y1="${mt + ih}" y2="${mt + ih}"/></svg>`;
+  el.innerHTML = s;
+}
+
+const term = [["2023-10",784],["2023-11",713],["2023-12",574],["2024-01",886],["2024-02",958],["2024-03",1133],["2024-04",1026],["2024-05",887],["2024-06",685],["2024-07",819],["2024-08",1154],["2024-09",936],["2024-10",858],["2024-11",757],["2024-12",752],["2025-01",1320],["2025-02",3860],["2025-03",4457],["2025-04",3985],["2025-05",3383],["2025-06",2246],["2025-07",2351],["2025-08",1292],["2025-09",1537]];
+const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+vbars(document.getElementById("c-term"), term.map(([ym, v]) => {
+  const [yy, mm] = ym.split("-").map(Number);
+  return { v, t: `${mon[mm - 1]} ${yy}`, l: (mm === 10 || mm === 2 || mm === 6) ? `${mon[mm - 1]} '${String(yy).slice(2)}` : "", hi: ym >= "2025-02" && ym <= "2025-07", show: ym === "2025-03" };
+}), { max: 5000, ticks: [0, 1000, 2000, 3000, 4000, 5000], tf: t => t.toLocaleString(), vf: v => v.toLocaleString(), ref: { v: 880, label: "FY2024 average: 880 a month" }, label: "Terminations for convenience per month, October 2023 to September 2025" });
+
+const sept = [["Oct",44.65],["Nov",44.89],["Dec",66.86],["Jan",51.96],["Feb",49.01],["Mar",66.61],["Apr",61.01],["May",63.33],["Jun",70.43],["Jul",64.83],["Aug",74.41],["Sep",140.53]];
+vbars(document.getElementById("c-sept"), sept.map(([m, v]) => ({ v, t: m, l: m, hi: m === "Sep", show: m === "Sep" })),
+  { max: 150, ticks: [0, 50, 100, 150], tf: t => "$" + t, vf: v => "$" + Math.round(v) + "B", ref: { v: 66.5, label: "average month: $67B" }, label: "Average contract obligations by month of the fiscal year" });
+
+const share = [["Agency for Global Media", 59.4], ["USAID", 55.3], ["Millennium Challenge Corp.", 28.4], ["HUD", 14.2], ["Education", 12.1], ["HHS", 6.8], ["Treasury", 6.7], ["Labor", 6.3], ["Commerce", 3.4], ["Defense", 0.3]];
+document.getElementById("c-share").innerHTML = share.map(([k, v], i) =>
+  `<div class="hrow wide"><span>${k}</span><div class="htrack"><div class="hfill${i < 2 ? " hi" : ""}" style="width:${v.toFixed(1)}%"></div></div><span class="r">${v.toFixed(1)}%</span></div>`).join("");
+
+const bids = [["1 bid", 20.6], ["2 bids", 19.0], ["3–5 bids", 17.0], ["6+ bids", 11.0]];
+document.getElementById("c-bids").innerHTML = bids.map(([k, v], i) =>
+  `<div class="hrow"><span>${k}</span><div class="htrack"><div class="hfill${i === 0 ? " hi" : ""}" style="width:${(v / 25 * 100).toFixed(1)}%"></div></div><span class="r">${v.toFixed(1)}%</span></div>`).join("");
+</script>

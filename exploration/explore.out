@@ -1,0 +1,385 @@
+
+######## date range per fy (contracts)
+  fy | min(action_date) | max(action_date) | rows
+  2,022 | 2022-01-01 | 2022-09-30 | 5,269,224
+  2,023 | 2022-10-01 | 2023-09-30 | 6,707,708
+  2,024 | 2023-10-01 | 2024-09-30 | 6,709,181
+  2,025 | 2024-10-01 | 2025-09-30 | 6,658,878
+  2,026 | 2025-10-01 | 2025-12-31 | 1,270,154
+
+######## date range per fy (assistance)
+  fy | min(action_date) | max(action_date) | rows
+  2,022 | 2022-01-01 | 2022-09-30 | 4,842,865
+  2,023 | 2022-10-01 | 2023-09-30 | 6,176,722
+  2,024 | 2023-10-01 | 2024-09-30 | 5,196,680
+  2,025 | 2024-10-01 | 2025-09-30 | 6,440,401
+  2,026 | 2025-10-01 | 2025-12-31 | 824,539
+
+######## contracts $B by fy
+  fy | usd_B | awards
+  2,022 | 582.518 | 4,689,350
+  2,023 | 809.109 | 5,923,138
+  2,024 | 802.697 | 5,911,743
+  2,025 | 843.407 | 5,832,798
+  2,026 | 164.499 | 1,198,661
+
+######## assistance $B by fy
+  fy | usd_B | awards
+  2,022 | 2,961.254 | 3,972,211
+  2,023 | 4,077.268 | 5,095,758
+  2,024 | 4,193.179 | 4,086,982
+  2,025 | 4,522.636 | 5,267,691
+  2,026 | 1,134.885 | 646,117
+
+######## top contract agencies fy22-25
+  awarding_agency_name | usd_B
+  Department of Defense | 1,887.014
+  Department of Veterans Affairs | 256.347
+  Department of Energy | 175.063
+  Department of Health and Human Services | 135.194
+  Department of Homeland Security | 94.676
+  General Services Administration | 93.719
+  National Aeronautics and Space Administration | 78.664
+  Department of State | 44.652
+  Department of Agriculture | 41.833
+  Department of Justice | 36.386
+  Department of Transportation | 36.043
+  Department of the Treasury | 35.612
+  Department of the Interior | 28.299
+  Agency for International Development | 23.285
+  Department of Commerce | 18.000
+
+######## top assistance agencies fy22-25
+  awarding_agency_name | usd_B
+  Department of Health and Human Services | 6,884.065
+  Social Security Administration | 5,502.783
+  Department of Veterans Affairs | 745.819
+  Department of Agriculture | 696.401
+  Department of Transportation | 444.060
+  Department of Education | 320.543
+  Department of Housing and Urban Development | 289.660
+  Department of Homeland Security | 151.359
+  Environmental Protection Agency | 91.527
+  Agency for International Development | 89.766
+  Pension Benefit Guaranty Corporation | 74.006
+  Department of Commerce | 62.381
+
+######## top contract recipients fy22-25
+  recipient_name | usd_B | awards
+  LOCKHEED MARTIN CORPORATION | 211.640 | 15,339
+  THE BOEING COMPANY | 88.992 | 19,040
+  RAYTHEON COMPANY | 81.032 | 12,176
+  OPTUM PUBLIC SECTOR SOLUTIONS, INC. | 73.369 | 120
+  NORTHROP GRUMMAN SYSTEMS CORPORATION | 49.803 | 12,023
+  ELECTRIC BOAT CORPORATION | 48.458 | 1,811
+  MCKESSON CORPORATION | 39.780 | 53,806
+  TRIWEST HEALTHCARE ALLIANCE CORP | 37.022 | 107
+  LEIDOS, INC. | 29.900 | 13,999
+  BOOZ ALLEN HAMILTON INC | 28.781 | 3,423
+  RTX CORPORATION | 27.685 | 6,861
+  LOCKHEED MARTIN CORP | 27.613 | 1,296
+  HUMANA GOVERNMENT BUSINESS INC | 27.058 | 4
+  GENERAL DYNAMICS LAND SYSTEMS INC. | 22.907 | 1,299
+  SCIENCE APPLICATIONS INTERNATIONAL CORPORATION | 19.810 | 4,620
+  AMERISOURCEBERGEN DRUG CORP | 19.524 | 1,782,658
+  SIKORSKY AIRCRAFT CORPORATION | 19.177 | 96,197
+  NATIONAL TECHNOLOGY & ENGINEERING SOLUTIONS OF SANDIA, LLC | 18.537 | 1
+  ATLANTIC DIVING SUPPLY, INC. | 18.384 | 274,336
+  TRIAD NATIONAL SECURITY, LLC | 17.648 | 3
+
+######## top assistance programs (CFDA) fy22-25
+  cfda_title | usd_B
+  SOCIAL SECURITY RETIREMENT INSURANCE | 4,307.137
+  MEDICARE SUPPLEMENTARY MEDICAL INSURANCE | 1,902.523
+  MEDICAL ASSISTANCE PROGRAM | 1,492.143
+  MEDICARE HOSPITAL INSURANCE | 1,485.627
+  GRANTS TO STATES FOR MEDICAID | 846.031
+  SOCIAL SECURITY DISABILITY INSURANCE | 568.330
+  VETERANS COMPENSATION FOR SERVICE-CONNECTED DISABILITY | 536.565
+  MEDICARE PRESCRIPTION DRUG COVERAGE | 492.114
+  SOCIAL SECURITY SURVIVORS INSURANCE | 402.196
+  SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM | 383.073
+  HIGHWAY PLANNING AND CONSTRUCTION | 251.866
+  SUPPLEMENTAL SECURITY INCOME | 224.829
+  FEDERAL PELL GRANT PROGRAM | 124.803
+  SECTION 8 HOUSING CHOICE VOUCHERS | 118.998
+  NATIONAL SCHOOL LUNCH PROGRAM | 107.992
+
+######## assistance by type fy22-25
+  assistance_type_description | usd_B | rows
+  DIRECT PAYMENT WITH UNRESTRICTED USE (RETIREMENT, PENSION, VETERANS BE | 6,223.702 | 7,155,826
+  DIRECT PAYMENT FOR SPECIFIED USE, AS A SUBSIDY OR OTHER NON-REIMBURSAB | 4,814.439 | 5,414,019
+  BLOCK GRANT (A) | 2,567.241 | 44,307
+  FORMULA GRANT (A) | 862.455 | 928,977
+  PROJECT GRANT (B) | 801.152 | 1,604,755
+  COOPERATIVE AGREEMENT (B) | 228.121 | 429,052
+  OTHER REIMBURSABLE, CONTINGENT, INTANGIBLE, OR INDIRECT FINANCIAL ASSI | 198.790 | 1,276,081
+  INSURANCE (G) | 57.851 | 443,318
+  GRANT | 0.303 | 1,587
+  COOPERATIVE AGREEMENT | 0.239 | 465
+  OTHER FINANCIAL ASSISTANCE | 0.109 | 850
+  DIRECT LOAN (E) | 0.000 | 1,516,298
+  GUARANTEED/INSURED LOAN (F) | 0.000 | 3,840,733
+  DIRECT LOAN | 0.000 | 161
+  LOAN GUARANTEE | 0.000 | 65
+  DIRECT PAYMENT FOR SPECIFIED USE | -0.066 | 174
+
+######## contracts by place-of-performance state fy22-25
+  primary_place_of_performance_state_code | usd_B
+  VA | 429.781
+  TX | 304.974
+  CA | 236.285
+   | 214.266
+  MD | 168.458
+  DC | 128.344
+  FL | 123.592
+  PA | 101.956
+  CT | 101.717
+  AZ | 89.065
+  MA | 76.493
+  AL | 73.569
+
+######## top NAICS fy22-25
+  naics_code | naics_description | usd_B
+  336411 | AIRCRAFT MANUFACTURING | 205.716
+  541330 | ENGINEERING SERVICES | 196.383
+  541715 | RESEARCH AND DEVELOPMENT IN THE PHYSICAL, ENGINEERING, AND LIFE SCIENC | 174.375
+  524114 | DIRECT HEALTH AND MEDICAL INSURANCE CARRIERS | 162.212
+  561210 | FACILITIES SUPPORT SERVICES | 149.895
+  336414 | GUIDED MISSILE AND SPACE VEHICLE MANUFACTURING | 134.609
+  541512 | COMPUTER SYSTEMS DESIGN SERVICES | 125.397
+  236220 | COMMERCIAL AND INSTITUTIONAL BUILDING CONSTRUCTION | 120.554
+  336611 | SHIP BUILDING AND REPAIRING | 107.810
+  541519 | OTHER COMPUTER RELATED SERVICES | 97.538
+  325412 | PHARMACEUTICAL PREPARATION MANUFACTURING | 77.086
+  334511 | SEARCH, DETECTION, NAVIGATION, GUIDANCE, AERONAUTICAL, AND NAUTICAL SY | 71.726
+  336413 | OTHER AIRCRAFT PARTS AND AUXILIARY EQUIPMENT MANUFACTURING | 68.196
+  541611 | ADMINISTRATIVE MANAGEMENT AND GENERAL MANAGEMENT CONSULTING SERVICES | 52.424
+  541990 | ALL OTHER PROFESSIONAL, SCIENTIFIC, AND TECHNICAL SERVICES | 50.934
+
+######## contract $ by extent_competed fy22-25
+  extent_competed | usd_B | awards
+  FULL AND OPEN COMPETITION | 1,582.754 | 13,505,453
+  NOT COMPETED | 803.671 | 835,538
+  FULL AND OPEN COMPETITION AFTER EXCLUSION OF SOURCES | 392.313 | 2,185,005
+  NOT AVAILABLE FOR COMPETITION | 150.013 | 1,333,772
+  COMPETED UNDER SAP | 75.903 | 2,665,746
+  NOT COMPETED UNDER SAP | 32.270 | 606,616
+  FOLLOW ON TO COMPETED ACTION | 0.809 | 111
+   | 0.280 | 41,861
+  NON-COMPETITIVE DELIVERY ORDER | -0.000 | 108
+  COMPETITIVE DELIVERY ORDER | -0.282 | 411
+
+######## base-award $ by offers received (competed only)
+  offers | usd_B | awards
+  1 | 97.205 | 224,118
+  2 | 100.801 | 111,473
+  3-5 | 149.220 | 379,812
+  6+ | 101.468 | 1,231,151
+  null | 437.906 | 13,412,966
+
+######## contract action_type by fy
+  fy | action_type | usd_B | rows
+  2,022 |  | 264.464 | 4,290,138
+  2,022 | OTHER ADMINISTRATIVE ACTION | 19.921 | 319,318
+  2,022 | FUNDING ONLY ACTION | 141.698 | 184,929
+  2,022 | SUPPLEMENTAL AGREEMENT FOR WORK WITHIN SCOPE | 51.332 | 155,790
+  2,022 | EXERCISE AN OPTION | 78.101 | 106,049
+  2,022 | CHANGE ORDER | 9.066 | 87,892
+  2,022 | TERMINATE FOR CONVENIENCE (COMPLETE OR PARTIAL) | -1.940 | 52,177
+  2,022 | CLOSE OUT | -1.716 | 36,953
+  2,022 | LEGAL CONTRACT CANCELLATION | -0.251 | 16,234
+  2,022 | ADDITIONAL WORK (NEW AGREEMENT, JUSTIFICATION REQUIRED) | 15.893 | 6,187
+  2,022 | ENTITY ADDRESS CHANGE | 0.016 | 4,493
+  2,022 | DEFINITIZE CHANGE ORDER | 1.518 | 2,869
+  2,022 | NOVATION AGREEMENT | 0.020 | 2,052
+  2,022 | UNIQUE ENTITY ID OR LEGAL BUSINESS NAME CHANGE - NON-NOVATION | 0.039 | 1,814
+  2,022 | REREPRESENTATION | 0.024 | 800
+  2,022 | ADD SUBCONTRACTING PLAN | 0.003 | 793
+  2,022 | TERMINATE FOR CAUSE | -0.031 | 246
+  2,022 | TRANSFER ACTION | 0.000 | 146
+  2,022 | TERMINATE FOR DEFAULT (COMPLETE OR PARTIAL) | -0.047 | 131
+  2,022 | DEFINITIZE LETTER CONTRACT | 4.409 | 125
+  2,022 | REREPRESENTATION OF NON-NOVATED MERGER/ACQUISITION | 0.000 | 80
+  2,022 | CHANGE PIID | 0.000 | 8
+  2,023 |  | 351.288 | 5,460,984
+  2,023 | OTHER ADMINISTRATIVE ACTION | 17.836 | 430,950
+  2,023 | FUNDING ONLY ACTION | 198.622 | 228,739
+  2,023 | SUPPLEMENTAL AGREEMENT FOR WORK WITHIN SCOPE | 84.235 | 204,620
+  2,023 | EXERCISE AN OPTION | 123.279 | 125,019
+  2,023 | CHANGE ORDER | 11.610 | 110,254
+  2,023 | TERMINATE FOR CONVENIENCE (COMPLETE OR PARTIAL) | -2.300 | 56,699
+  2,023 | CLOSE OUT | -2.673 | 41,444
+  2,023 | LEGAL CONTRACT CANCELLATION | -0.361 | 22,035
+  2,023 | ENTITY ADDRESS CHANGE | 0.011 | 8,398
+  2,023 | ADDITIONAL WORK (NEW AGREEMENT, JUSTIFICATION REQUIRED) | 17.403 | 7,751
+  2,023 | DEFINITIZE CHANGE ORDER | 1.917 | 3,917
+  2,023 | UNIQUE ENTITY ID OR LEGAL BUSINESS NAME CHANGE - NON-NOVATION | 0.074 | 2,060
+  2,023 | NOVATION AGREEMENT | 0.065 | 2,009
+  2,023 | ADD SUBCONTRACTING PLAN | 0.001 | 1,010
+  2,023 | REREPRESENTATION | 0.017 | 951
+  2,023 | TERMINATE FOR CAUSE | -0.038 | 386
+  2,023 | TERMINATE FOR DEFAULT (COMPLETE OR PARTIAL) | -0.028 | 224
+  2,023 | DEFINITIZE LETTER CONTRACT | 8.162 | 190
+  2,023 | TRANSFER ACTION | -0.013 | 42
+  2,023 | REREPRESENTATION OF NON-NOVATED MERGER/ACQUISITION | 0.000 | 21
+  2,023 | CHANGE PIID | 0.000 | 5
+  2,024 |  | 354.896 | 5,441,297
+  2,024 | OTHER ADMINISTRATIVE ACTION | 21.458 | 462,009
+  2,024 | FUNDING ONLY ACTION | 216.955 | 239,737
+  2,024 | SUPPLEMENTAL AGREEMENT FOR WORK WITHIN SCOPE | 73.929 | 231,559
+  2,024 | EXERCISE AN OPTION | 105.315 | 123,565
+  2,024 | CHANGE ORDER | 12.692 | 88,129
+  2,024 | CLOSE OUT | -2.647 | 42,374
+  2,024 | TERMINATE FOR CONVENIENCE (COMPLETE OR PARTIAL) | -3.061 | 40,494
+  2,024 | LEGAL CONTRACT CANCELLATION | -0.392 | 18,014
+  2,024 | ADDITIONAL WORK (NEW AGREEMENT, JUSTIFICATION REQUIRED) | 12.433 | 6,705
+  2,024 | ENTITY ADDRESS CHANGE | 0.039 | 4,587
+  2,024 | DEFINITIZE CHANGE ORDER | 2.845 | 3,943
+  2,024 | NOVATION AGREEMENT | 0.020 | 2,026
+  2,024 | UNIQUE ENTITY ID OR LEGAL BUSINESS NAME CHANGE - NON-NOVATION | 0.024 | 1,562
+  2,024 | REREPRESENTATION | 0.023 | 1,207
+  2,024 | ADD SUBCONTRACTING PLAN | 0.012 | 1,017
+
+######## terminations by fy
+  fy | usd_B | rows | awards
+  2,022 | -2.019 | 52,554 | 52,318
+  2,023 | -2.366 | 57,309 | 56,715
+  2,024 | -3.271 | 41,140 | 40,476
+  2,025 | -5.654 | 52,246 | 50,245
+  2,026 | -0.509 | 7,358 | 7,309
+
+######## terminations by agency fy2025 vs fy2024
+  awarding_agency_name | 2024 | 2025
+  General Services Administration | 29,964 | 24,812
+  Department of Defense | 8,443 | 12,960
+  Department of Health and Human Services | 125 | 2,929
+  Agency for International Development | 327 | 2,334
+  Department of Agriculture | 342 | 1,295
+  Department of Veterans Affairs | 391 | 1,091
+  Department of the Treasury | 30 | 869
+  Department of the Interior | 177 | 823
+  Department of Homeland Security | 545 | 669
+  U.S. Agency for Global Media | 10 | 629
+  Department of State | 280 | 627
+  Department of Commerce | 34 | 447
+  Department of Transportation | 167 | 424
+  Department of Justice | 168 | 293
+  Department of Education | 3 | 269
+
+######## negative obligations by fy
+  fy | usd_B | rows
+  2,022 | -32.677 | 230,241
+  2,023 | -38.383 | 285,383
+  2,024 | -40.821 | 269,188
+  2,025 | -55.895 | 270,910
+  2,026 | -8.532 | 49,772
+
+######## contract deobligations by agency fy2024 vs fy2025
+  awarding_agency_name | 2024 | 2025
+  Department of Defense | -21.289 | -31.723
+  Department of Health and Human Services | -4.262 | -5.405
+  Department of Homeland Security | -2.129 | -2.917
+  Department of Housing and Urban Development | -0.599 | -2.316
+  Department of Energy | -2.410 | -2.243
+  Department of Veterans Affairs | -2.620 | -2.157
+  General Services Administration | -1.315 | -1.637
+  Department of State | -0.968 | -1.054
+  Department of the Interior | -0.573 | -0.909
+  Department of the Treasury | -0.424 | -0.889
+  Department of Justice | -0.923 | -0.885
+  National Aeronautics and Space Administration | -0.509 | -0.633
+  Department of Transportation | -0.519 | -0.607
+  Department of Agriculture | -0.539 | -0.499
+  Agency for International Development | -0.300 | -0.355
+
+######## contract $ share by calendar month fy22-25
+  m | pct_of_year | usd_B
+  1 | 6.842 | 207.847
+  2 | 6.454 | 196.056
+  3 | 8.770 | 266.420
+  4 | 8.033 | 244.029
+  5 | 8.340 | 253.339
+  6 | 9.275 | 281.735
+  7 | 8.537 | 259.338
+  8 | 9.799 | 297.654
+  9 | 18.504 | 562.101
+  10 | 4.410 | 133.951
+  11 | 4.433 | 134.673
+  12 | 6.603 | 200.588
+
+######## last week of Sept (24-30) share of year, by fy
+  fy | pct_last_week
+  2,022 | 10.520
+  2,023 | 7.401
+  2,024 | 8.020
+  2,025 | 10.354
+
+######## base awards: % $ not competed, by month
+  m | pct_not_competed | usd_B
+  1 | 21.586 | 69.828
+  2 | 28.095 | 74.611
+  3 | 27.786 | 101.629
+  4 | 23.950 | 77.571
+  5 | 27.146 | 97.950
+  6 | 28.797 | 129.366
+  7 | 25.009 | 123.172
+  8 | 26.778 | 142.479
+  9 | 28.357 | 318.984
+  10 | 31.834 | 53.080
+  11 | 30.788 | 48.429
+  12 | 37.091 | 81.555
+
+######## September share of year by agency (agencies > $20B)
+  awarding_agency_name | usd_B | pct_sept
+  Department of State | 44.652 | 35.329
+  Department of Homeland Security | 94.676 | 29.444
+  Agency for International Development | 23.285 | 25.882
+  Department of the Interior | 28.299 | 25.339
+  Department of Health and Human Services | 135.194 | 23.720
+  Department of Veterans Affairs | 256.347 | 22.641
+  General Services Administration | 93.719 | 20.660
+  Department of Agriculture | 41.833 | 19.346
+  Department of Justice | 36.386 | 17.889
+  Department of Defense | 1,887.014 | 17.331
+  Department of Transportation | 36.043 | 16.178
+  National Aeronautics and Space Administration | 78.664 | 15.932
+  Department of the Treasury | 35.612 | 15.926
+  Department of Energy | 175.063 | 7.953
+
+######## cost growth overall
+  awards | median_ratio | pct_grew_50pct | base_B | growth_B
+  339,328 | 1.000 | 13.367 | 575.294 | 456.477
+
+######## cost growth by extent_competed
+  extent_competed | awards | median_ratio | pct_grew_50pct | base_B | growth_B
+  FULL AND OPEN COMPETITION | 133,305 | 1.000 | 14.608 | 293.676 | 207.336
+  NOT COMPETED | 37,472 | 1.000 | 15.041 | 121.341 | 155.098
+  FULL AND OPEN COMPETITION AFTER EXCLUSION OF SOURCES | 78,610 | 1.000 | 12.319 | 102.107 | 65.485
+  NOT AVAILABLE FOR COMPETITION | 18,072 | 1.000 | 23.091 | 31.003 | 22.194
+  COMPETED UNDER SAP | 52,451 | 1.000 | 7.275 | 18.882 | 3.475
+  NOT COMPETED UNDER SAP | 19,370 | 1.000 | 13.283 | 8.235 | 2.851
+   | 41 | 1.000 | 2.439 | 0.029 | 0.006
+  FOLLOW ON TO COMPETED ACTION | 7 | 1.000 | 42.857 | 0.020 | 0.033
+Traceback (most recent call last):
+  File "/home/<netid>/explore.py", line 116, in <module>
+    show("cost growth by offers (competed)", g.filter(F.upper(F.col("extent_competed")).contains("FULL AND OPEN")).groupBy(bucket.alias("ob")).agg(*summ).orderBy("ob"))
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/spark/python/lib/pyspark.zip/pyspark/sql/group.py", line 186, in agg
+  File "/usr/lib/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/usr/lib/spark/python/lib/pyspark.zip/pyspark/errors/exceptions/captured.py", line 185, in deco
+pyspark.errors.exceptions.captured.AnalysisException: [UNRESOLVED_COLUMN.WITH_SUGGESTION] A column or function parameter with name `number_of_offers_received` cannot be resolved. Did you mean one of the following? [`offers`, `naics_description`, `extent_competed`, `recipient_name`, `award_type`].;
+'Aggregate [CASE WHEN isnull(cast('number_of_offers_received as int)) THEN null WHEN (cast('number_of_offers_received as int) = 1) THEN 1 WHEN (cast('number_of_offers_received as int) = 2) THEN 2 WHEN (cast('number_of_offers_received as int) <= 5) THEN 3-5 ELSE 6+ END], [CASE WHEN isnull(cast('number_of_offers_received as int)) THEN null WHEN (cast('number_of_offers_received as int) = 1) THEN 1 WHEN (cast('number_of_offers_received as int) = 2) THEN 2 WHEN (cast('number_of_offers_received as int) <= 5) THEN 3-5 ELSE 6+ END AS ob#17869, count(1) AS awards#16585L, percentile_approx(ratio#15698, cast(0.5 as double), 10000, 0, 0) AS median_ratio#16586, (avg(cast((ratio#15698 > 1.5) as double)) * cast(100 as double)) AS pct_grew_50pct#16588, (sum(base#15641) / 1.0E9) AS base_B#16590, (sum(growth#15711) / 1.0E9) AS growth_B#16592]
++- Filter Contains(upper(extent_competed#15682), FULL AND OPEN)
+   +- Project [contract_award_unique_key#15, base#15641, total#15643, base_fy#15645, n_actions#15647L, extent_competed#15682, award_type#15680, awarding_agency_name#15664, recipient_name#15668, naics_description#15678, offers#15653, ratio#15698, (total#15643 - base#15641) AS growth#15711]
+      +- Project [contract_award_unique_key#15, base#15641, total#15643, base_fy#15645, n_actions#15647L, extent_competed#15682, award_type#15680, awarding_agency_name#15664, recipient_name#15668, naics_description#15678, offers#15653, (total#15643 / base#15641) AS ratio#15698]
+         +- Project [contract_award_unique_key#15, base#15641, total#15643, base_fy#15645, n_actions#15647L, extent_competed#15682, award_type#15680, awarding_agency_name#15664, recipient_name#15668, naics_description#15678, offers#15653]
+            +- Join Inner, (contract_award_unique_key#15 = contract_award_unique_key#15676)
+               :- Filter (base_fy#15645 IN (2022,2023) AND (base#15641 >= 100000.0))
+               :  +- Aggregate [contract_award_unique_key#15], [contract_award_unique_key#15, sum(CASE WHEN (modification_number#2 = 0) THEN federal_action_obligation#1 END) AS base#15641, sum(federal_action_obligation#1) AS total#15643, min(CASE WHEN (modification_number#2 = 0) THEN fy#23 END) AS base_fy#15645, count(1) AS n_actions#15647L]
+               :     +- Relation [action_date#0,federal_action_obligation#1,modification_number#2,awarding_agency_name#3,awarding_sub_agency_name#4,funding_agency_name#5,recipient_uei#6,recipient_name#7,recipient_state_code#8,prime_award_transaction_recipient_cd_current#9,primary_place_of_performance_state_code#10,primary_place_of_performance_county_name#11,prime_award_transaction_place_of_performance_cd_current#12,action_type_code#13,contract_transaction_unique_key#14,contract_award_unique_key#15,naics_code#16,naics_description#17,product_or_service_code#18,award_type#19,action_type#20,extent_competed#21,number_of_offers_received#22,fy#23,year#24] parquet
+               +- Deduplicate [contract_award_unique_key#15676]
+                  +- Project [contract_award_unique_key#15676, extent_competed#15682, award_type#15680, awarding_agency_name#15664, recipient_name#15668, naics_description#15678, cast(number_of_offers_received#15683 as int) AS offers#15653]
+                     +- Filter (modification_number#15663 = 0)
+                        +- Relation [action_date#15661,federal_action_obligation#15662,modification_number#15663,awarding_agency_name#15664,awarding_sub_agency_name#15665,funding_agency_name#15666,recipient_uei#15667,recipient_name#15668,recipient_state_code#15669,prime_award_transaction_recipient_cd_current#15670,primary_place_of_performance_state_code#15671,primary_place_of_performance_county_name#15672,prime_award_transaction_place_of_performance_cd_current#15673,action_type_code#15674,contract_transaction_unique_key#15675,contract_award_unique_key#15676,naics_code#15677,naics_description#15678,product_or_service_code#15679,award_type#15680,action_type#15681,extent_competed#15682,number_of_offers_received#15683,fy#15684,year#15685] parquet
+

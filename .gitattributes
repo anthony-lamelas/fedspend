@@ -1,0 +1,4 @@
+# Normalize line endings to LF in the repo (scripts run on Linux: EC2, Glue)
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf

@@ -1,0 +1,44 @@
+# --- Data: never commit raw or processed data (it lives in S3) ---
+data/
+*.zip
+*.csv
+*.csv.gz
+*.gz
+*.parquet
+*.orc
+*.avro
+
+# --- Credentials and local config ---
+.env
+.env.*
+*.pem
+*.key
+.aws/
+credentials
+config.local.*
+
+# --- Personal AI-agent config (each teammate keeps their own) ---
+CLAUDE.md
+.claude/
+AGENTS.md
+.cursor/
+.kiro/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.ipynb_checkpoints/
+
+# --- Spark / logs / OS ---
+spark-warehouse/
+metastore_db/
+derby.log
+*.log
+*.err
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,317 @@
+
+######## column profile: contracts (fy2024)
+  rows: 6,709,181
+  action_date | empty 0.0% | ~361 distinct | e.g. 2024-08-19
+  federal_action_obligation | empty 0.0% | ~1,514,422 distinct | e.g. 281.81
+  modification_number | empty 0.0% | ~8,194 distinct | e.g. 0
+  awarding_agency_name | empty 0.0% | ~70 distinct | e.g. Department of Defense
+  awarding_sub_agency_name | empty 0.0% | ~161 distinct | e.g. Defense Logistics Agency
+  funding_agency_name | empty 0.0% | ~93 distinct | e.g. Department of Defense
+  recipient_uei | empty 0.0% | ~100,902 distinct | e.g. YLE5AAYNVPK6
+  recipient_name | empty 0.0% | ~96,226 distinct | e.g. NOBLE SUPPLY & LOGISTICS, LLC
+  recipient_state_code | empty 2.1% | ~58 distinct | e.g. MA
+  prime_award_transaction_recipient_cd_current | empty 2.1% | ~451 distinct | e.g. MA-07
+  primary_place_of_performance_state_code | empty 7.2% | ~58 distinct | e.g. MS
+  primary_place_of_performance_county_name | empty 7.2% | ~1,691 distinct | e.g. DESOTO
+  prime_award_transaction_place_of_performance_cd_current | empty 7.2% | ~437 distinct | e.g. MS-01
+  action_type_code | empty 81.1% | ~21 distinct | e.g. M
+  contract_transaction_unique_key | empty 0.0% | ~6,736,417 distinct | e.g. 9700_9700_SPE4A624FCP68_0_SPE4AX23D9408_0
+  contract_award_unique_key | empty 0.0% | ~5,969,076 distinct | e.g. CONT_AWD_SPE4A624FCP68_9700_SPE4AX23D9408_9700
+  naics_code | empty 0.0% | ~1,124 distinct | e.g. 332722
+  naics_description | empty 0.0% | ~1,049 distinct | e.g. BOLT, NUT, SCREW, RIVET, AND WASHER MANUFACTURING
+  product_or_service_code | empty 0.0% | ~2,428 distinct | e.g. 5340
+  award_type | empty 3.9% | ~3 distinct | e.g. DELIVERY ORDER
+  action_type | empty 81.1% | ~21 distinct | e.g. OTHER ADMINISTRATIVE ACTION
+  extent_competed | empty 0.3% | ~9 distinct | e.g. FULL AND OPEN COMPETITION
+  number_of_offers_received | empty 68.3% | ~286 distinct | e.g. 2
+  fy | empty 0.0% | ~1 distinct | e.g. 2024
+  year | empty 0.0% | ~2 distinct | e.g. 2024
+
+######## column profile: assistance (fy2024)
+  rows: 5,196,680
+  action_date | empty 0.0% | ~361 distinct | e.g. 2024-09-30
+  federal_action_obligation | empty 0.0% | ~1,106,991 distinct | e.g. 0.0
+  modification_number | empty 58.7% | ~254,236 distinct | e.g. 003
+  awarding_agency_name | empty 0.0% | ~45 distinct | e.g. Department of Health and Human Services
+  awarding_sub_agency_name | empty 0.0% | ~134 distinct | e.g. Substance Abuse and Mental Health Services Administration
+  funding_agency_name | empty 0.1% | ~45 distinct | e.g. Department of Health and Human Services
+  recipient_uei | empty 64.6% | ~107,606 distinct | e.g. NE4MMRZU5UL5
+  recipient_name | empty 0.0% | ~226,446 distinct | e.g. CONTINUUM BEHAVIORAL HEALTH & RECOVERY SERVICES
+  recipient_state_code | empty 0.7% | ~58 distinct | e.g. OR
+  prime_award_transaction_recipient_cd_current | empty 0.8% | ~464 distinct | e.g. OR-02
+  primary_place_of_performance_county_name | empty 8.3% | ~1,814 distinct | e.g. JACKSON
+  prime_award_transaction_place_of_performance_cd_current | empty 7.4% | ~464 distinct | e.g. OR-02
+  action_type_code | empty 0.0% | ~7 distinct | e.g. EX
+  assistance_transaction_unique_key | empty 0.0% | ~5,254,209 distinct | e.g. 7522_H79TI084763_H79TI084763-2788798792_93.243_003
+  assistance_award_unique_key | empty 0.0% | ~4,055,928 distinct | e.g. ASST_NON_H79TI084763_075
+  cfda_number | empty 0.0% | ~1,947 distinct | e.g. 93.243
+  cfda_title | empty 0.0% | ~2,242 distinct | e.g. SUBSTANCE ABUSE AND MENTAL HEALTH SERVICES PROJECTS OF REGIO
+  assistance_type_code | empty 0.0% | ~16 distinct | e.g. 04
+  assistance_type_description | empty 0.0% | ~16 distinct | e.g. PROJECT GRANT (B)
+  action_type_description | empty 0.0% | ~11 distinct | e.g. Other Action, Non-Financial
+  business_types_description | empty 0.0% | ~599 distinct | e.g. NONPROFIT WITH 501C3 IRS STATUS (OTHER THAN AN INSTITUTION O
+  fy | empty 0.0% | ~1 distinct | e.g. 2024
+  year | empty 0.0% | ~2 distinct | e.g. 2024
+
+######## contract terminations by month Oct 2025 - Dec 2025 (excl GSA)
+  ym | rows | usd_B
+  2025-10 | 1,861 | -0.232
+  2025-11 | 1,026 | -0.126
+  2025-12 | 904 | -0.115
+
+######## share of each agency's active contracts terminated in FY2025
+  awarding_agency_name | terminated | active_awards | pct
+  U.S. Agency for Global Media | 620 | 1,043 | 59.444
+  Agency for International Development | 2,271 | 4,106 | 55.309
+  Millennium Challenge Corporation | 104 | 366 | 28.415
+  Department of Housing and Urban Development | 166 | 1,172 | 14.164
+  Department of Education | 145 | 1,199 | 12.093
+  Department of Health and Human Services | 2,619 | 38,682 | 6.771
+  Department of the Treasury | 793 | 11,845 | 6.695
+  Department of Labor | 117 | 1,868 | 6.263
+  Department of Commerce | 360 | 10,556 | 3.410
+  Department of Energy | 163 | 5,777 | 2.822
+  Department of the Interior | 733 | 30,111 | 2.434
+  Department of Agriculture | 1,009 | 46,460 | 2.172
+  Environmental Protection Agency | 140 | 6,494 | 2.156
+  Department of Transportation | 367 | 17,160 | 2.139
+  Department of Homeland Security | 601 | 38,118 | 1.577
+  Department of State | 551 | 41,173 | 1.338
+  Department of Veterans Affairs | 949 | 91,796 | 1.034
+  Department of Justice | 260 | 57,594 | 0.451
+  Department of Defense | 12,389 | 4,104,138 | 0.302
+
+######## FY2025 terminations: top recipients (excl GSA)
+  recipient_name | awards | usd_M
+  NOBLE SUPPLY & LOGISTICS, LLC | 1,937 | -8.308
+  ASRC FEDERAL FACILITIES LOGISTICS, LLC | 1,295 | -2.638
+  DOMESTIC AWARDEES (UNDISCLOSED) | 925 | -3.813
+  DMS PHARMACEUTICAL GROUP INC | 715 | -0.287
+  MISCELLANEOUS FOREIGN AWARDEES | 583 | -3.620
+  ATT MOBILITY LLC | 348 | -0.167
+  MANAGEMENT & ENGINEERING TECHNOLOGIES INTERNATIONAL INC | 254 | -0.222
+  RAYTHEON COMPANY | 200 | -14.194
+  SZY HOLDINGS, LLC | 164 | -0.156
+  POLITICO, LLC | 162 | -0.496
+  FOREIGN AWARDEES (UNDISCLOSED) | 111 | -3.045
+  DELOITTE CONSULTING LLP | 109 | -3.580
+  AIRGAS USA, LLC | 107 | -0.813
+  GARTNER, INC. | 103 | -1.631
+  GASBOY INC. | 96 | -0.906
+  PACIFIC STAR CORPORATION | 87 | -0.097
+  THE BOEING COMPANY | 83 | -57.469
+  ICF INCORPORATED, L.L.C. | 76 | -4.560
+  BRZ INVESTMENT & CONSULTING LLC | 75 | -0.871
+  CHEMONICS INTERNATIONAL, INC. | 74 | -108.204
+
+######## terminations by place-of-performance state, FY2024 vs FY2025 (excl GSA)
+  primary_place_of_performance_state_code | 2024 | 2025
+   | 1,358 | 4,977
+  DC | 384 | 2,961
+  MD | 418 | 2,278
+  VA | 676 | 2,160
+  MS | 74 | 2,007
+  NJ | 610 | 1,526
+  CA | 846 | 1,042
+  IL | 440 | 931
+  FL | 710 | 824
+  TX | 464 | 802
+  GA | 210 | 730
+  NY | 340 | 724
+  PA | 400 | 461
+  NC | 290 | 361
+  MA | 137 | 308
+
+######## assistance action types by fy (grants only)
+  fy | action_type_description | rows | usd_B
+  2,022 | Other Action, Non-Financial | 340,010 | 63.489
+  2,022 | New Award | 184,676 | 205.631
+  2,022 | Continuation | 152,668 | 595.997
+  2,022 | Other Action, Financial | 12,913 | -1.251
+  2,022 | NEW AWARD | 56 | 0.010
+  2,022 | OTHER ACTION, NON-FINANCIAL | 29 | 0.006
+  2,022 | OTHER ACTION, FINANCIAL | 28 | 0.013
+  2,022 | CLOSEOUT | 5 | 0.000
+  2,022 | CONTINUATION | 2 | 0.006
+  2,023 | Other Action, Non-Financial | 344,965 | 115.508
+  2,023 | New Award | 220,695 | 240.473
+  2,023 | Continuation | 161,389 | 785.852
+  2,023 | Other Action, Financial | 31,713 | -3.144
+  2,023 | OTHER ACTION, FINANCIAL | 107 | 0.004
+  2,023 | NEW AWARD | 56 | 0.045
+  2,023 | OTHER ACTION, NON-FINANCIAL | 41 | 0.003
+  2,023 | CLOSEOUT | 6 | 0.000
+  2,023 | CONTINUATION | 5 | 0.001
+  2,024 | Other Action, Non-Financial | 438,951 | 153.174
+  2,024 | New Award | 198,351 | 264.391
+  2,024 | Continuation | 135,424 | 796.659
+  2,024 | Other Action, Financial | 31,583 | -2.708
+  2,024 | CONTINUATION | 389 | -0.010
+  2,024 | OTHER ACTION, FINANCIAL | 145 | 0.012
+  2,024 | NEW AWARD | 109 | 0.067
+  2,024 | OTHER ACTION, NON-FINANCIAL | 79 | 0.001
+  2,024 | TERMINATION INITIATED: MATERIAL FAILURE TO COMPLY | 3 | 0.000
+  2,024 | CLOSEOUT | 1 | 0.000
+  2,025 | Other Action, Non-Financial | 427,482 | 153.513
+  2,025 | New Award | 164,678 | 253.515
+  2,025 | Continuation | 130,794 | 841.102
+  2,025 | Other Action, Financial | 30,869 | -3.232
+  2,025 | CONTINUATION | 383 | 0.215
+  2,025 | OTHER ACTION, FINANCIAL | 225 | 0.068
+  2,025 | OTHER ACTION, NON-FINANCIAL | 153 | 0.002
+  2,025 | NEW AWARD | 145 | 0.097
+  2,025 | CLOSEOUT | 15 | 0.000
+  2,026 | Other Action, Non-Financial | 47,205 | 27.635
+  2,026 | New Award | 21,424 | 22.635
+  2,026 | OTHER ACTION, NON-FINANCIAL | 13,951 | 0.000
+
+######## grant $ obligated by fy, top agencies
+  awarding_agency_name | 2023 | 2024 | 2025
+  Department of Health and Human Services | 773.619 | 778.546 | 825.543
+  Department of Transportation | 101.924 | 109.448 | 123.883
+  Department of Agriculture | 54.474 | 57.053 | 58.137
+  Department of Education | 53.662 | 54.263 | 51.453
+  Environmental Protection Agency | 12.814 | 43.533 | 25.558
+  Department of Homeland Security | 30.631 | 35.064 | 32.758
+  Department of Commerce | 5.698 | 29.540 | 21.029
+  Department of Housing and Urban Development | 31.201 | 27.041 | 28.324
+  Department of Energy | 9.125 | 14.586 | 28.851
+  Department of Defense | 9.991 | 10.398 | 9.498
+  Agency for International Development | 9.846 | 10.049 | 2.329
+  Department of Labor | 9.207 | 8.368 | 9.775
+  Department of the Interior | 7.202 | 8.223 | 7.723
+  National Science Foundation | 8.425 | 8.086 | 8.177
+  Department of Justice | 5.723 | 4.730 | 2.666
+
+######## grant deobligations (negative $) by agency, FY2024 vs FY2025
+  awarding_agency_name | 2024 | 2025
+  U.S. International Development Finance Corporation | -0.001 | 
+  Department of Health and Human Services | -84.866 | -106.760
+  Department of Transportation | -29.847 | -29.147
+  Department of Homeland Security | -6.365 | -10.631
+  Department of Agriculture | -6.299 | -7.408
+  Department of Education | -0.786 | -3.717
+  Department of Labor | -0.779 | -1.018
+  Department of Energy | -0.781 | -0.772
+  Department of Housing and Urban Development | -1.118 | -0.749
+  Environmental Protection Agency | -0.265 | -0.701
+  Department of the Interior | -0.860 | -0.674
+  Department of State | -0.192 | -0.559
+  Department of Commerce | -0.081 | -0.425
+  National Science Foundation | -0.446 | -0.402
+  Department of Defense | -0.413 | -0.387
+
+######## grant deobligations by program (CFDA), FY2025 vs FY2024
+  cfda_title | 2024 | 2025
+  INDIAN CHILD WELFARE ACT TITLE II GRANTS | -0.750 | 
+  MOLYBDENUM-99 PROGRAM | -32.234 | 
+  PAUL S. SARBANES TRANSIT IN THE PARKS | -0.200 | 
+  JOHN OGONOWSKI FARMER-TO-FARMER PROGRAM | -0.002 | 
+  AMERICAN OVERSEAS RESEARCH CENTERS | -0.025 | 
+  INDIAN SCHOOL EQUALIZATION | -0.015 | 
+  ACADEMIC EXCHANGE PROGRAMS - TEACHERS | -0.384 | 
+  UPPER MISSISSIPPI RIVER RESTORATION LONG TERM RESOURCE MONIT | -0.044 | 
+  COMMUNITY HEALTH ACCESS AND RURAL TRANSFORMATION (CHART) MOD | -2.163 | 
+  BANK ENTERPRISE AWARD PROGRAM | -0.075 | 
+  INVESTMENTS FOR PUBLIC WORKS AND ECONOMIC DEVELOPMENT FACILI | -0.459 | 
+  ADOPTION AND LEGAL GUARDIANSHIP INCENTIVE PAYMENTS | -8.106 | 
+  PUBLIC WIRELESS SUPPLY CHAIN INNOVATION FUND GRANT PROGRAM – | -1.991 | 
+  PARALYSIS RESOURCE CENTER | -0.007 | 
+  STATE PLANNING AND ESTABLISHMENT GRANTS FOR THE AFFORDABLE C | -0.897 | 
+
+######## grant deobligations by recipient type, FY2024 vs FY2025 ($M)
+  business_types_description | 2024 | 2025
+  CITY OR TOWNSHIP GOVERNMENT;SPECIAL DISTRICT GOVERNMENT;PUBL | -0.140 | 
+  REGIONAL ORGANIZATION;PUBLIC/STATE CONTROLLED INSTITUTION OF | -1.172 | 
+  COUNTY GOVERNMENT;NONPROFIT WITH 501C3 IRS STATUS (OTHER THA | -0.036 | 
+  NONPROFIT WITH 501C3 IRS STATUS (OTHER THAN AN INSTITUTION O | -0.094 | 
+  COUNTY GOVERNMENT;PUBLIC/STATE CONTROLLED INSTITUTION OF HIG | -0.119 | 
+  NONPROFIT WITH 501C3 IRS STATUS (OTHER THAN AN INSTITUTION O | -0.002 | 
+  INDIAN/NATIVE AMERICAN TRIBAL DESIGNATED ORGANIZATION;NONPRO | -0.188 | 
+  PUBLIC/STATE CONTROLLED INSTITUTION OF HIGHER EDUCATION;ALAS | -0.165 | 
+  STATE GOVERNMENT;COUNTY GOVERNMENT;SPECIAL DISTRICT GOVERNME | -0.117 | 
+  PRIVATE INSTITUTION OF HIGHER EDUCATION;SPECIAL DISTRICT GOV | -0.430 | 
+  SPECIAL DISTRICT GOVERNMENT;PUBLIC/STATE CONTROLLED INSTITUT | -0.177 | 
+  PUBLIC/STATE CONTROLLED INSTITUTION OF HIGHER EDUCATION;HIST | -0.600 | 
+
+######## grant deobligations by recipient state, FY2024 vs FY2025 ($M)
+  recipient_state_code | 2024 | 2025
+  CA | -20,066.191 | -37,068.574
+  TX | -7,742.373 | -14,539.778
+  NY | -9,206.862 | -9,420.924
+  FL | -10,804.635 | -8,208.304
+  AZ | -4,394.526 | -5,378.167
+  NC | -3,289.274 | -4,997.929
+  MI | -4,467.712 | -4,424.915
+  PR | -5,412.498 | -4,313.587
+  OR | -960.066 | -4,295.003
+  IL | -3,871.141 | -4,226.950
+  MO | -3,822.566 | -4,205.736
+  MA | -2,779.426 | -4,041.648
+
+######## new grant money in Oct-Dec (first quarter), FY2024 vs FY2025 vs FY2026, by agency ($B)
+  awarding_agency_name | 2024 | 2025 | 2026
+  Department of Health and Human Services | 201.555 | 218.301 | 246.631
+  Department of Transportation | 10.009 | 33.401 | 13.046
+  Department of Education | 25.496 | 24.920 | 27.123
+  Department of Commerce | 1.437 | 18.552 | 0.022
+  Department of Homeland Security | 12.902 | 17.919 | 2.625
+  Department of Agriculture | 13.937 | 16.112 | 13.824
+  Department of Energy | 1.175 | 12.504 | 0.136
+  Environmental Protection Agency | 1.517 | 10.624 | 0.888
+  Department of Housing and Urban Development | 4.539 | 3.450 | 4.009
+  Department of Labor | 2.639 | 2.563 | 3.770
+  Department of the Interior | 0.653 | 1.915 | 1.230
+  Department of Defense | 1.786 | 1.651 | 0.996
+  Agency for International Development | 1.298 | 1.254 | 0.049
+  Department of Veterans Affairs | 0.449 | 1.154 | 1.317
+  Department of Justice | 0.479 | 0.736 | 0.560
+
+######## not-competed share of new-award $, by agency and fy
+  awarding_agency_name | 2023 | 2024 | 2025
+  Morris K. Udall and Stewart L. Udall Foundation | 87.686 | 69.908 | 91.774
+  American Battle Monuments Commission |  |  | 71.942
+  Equal Employment Opportunity Commission | 56.095 | 56.376 | 70.079
+  Millennium Challenge Corporation | 4.965 | 3.091 | 66.158
+  Federal Mediation and Conciliation Service | 51.534 | 25.468 | 59.553
+  Council of the Inspectors General on Integrity and Efficienc | 0.000 | 82.868 | 54.564
+  Selective Service System | 2.442 | 11.598 | 53.459
+  District of Columbia Courts | 51.006 | 14.746 | 51.770
+  Merit Systems Protection Board | 39.084 | 29.629 | 43.129
+  International Trade Commission | 27.515 | 22.380 | 40.240
+  Department of Defense | 37.925 | 39.646 | 38.370
+  Commodity Futures Trading Commission | 30.747 | 30.860 | 35.783
+  Court Services and Offender Supervision Agency | 50.728 | 44.947 | 35.663
+  Executive Office of the President | 27.458 | 35.845 | 33.704
+  Smithsonian Institution | 37.745 | 41.543 | 30.885
+  Consumer Product Safety Commission | 10.769 | 15.243 | 29.288
+  Pension Benefit Guaranty Corporation | 5.478 | 8.684 | 28.529
+  Department of State | 21.629 | 23.313 | 26.847
+  National Science Foundation | 35.757 | 27.211 | 26.556
+  Department of Energy | 20.756 | 33.539 | 26.127
+
+######## single-bid share of competed new-award $ by fy (where bids recorded)
+  fy | pct_single_bid | usd_B
+  2,023 | 21.469 | 122.332
+  2,024 | 21.480 | 115.439
+  2,025 | 22.571 | 116.202
+
+######## top recipients of not-competed new-award $, FY2023-2025
+  recipient_name | usd_B | awards
+  LOCKHEED MARTIN CORPORATION | 34.779 | 3,217
+  RAYTHEON COMPANY | 23.346 | 5,984
+  THE BOEING COMPANY | 18.424 | 10,255
+  GENERAL ELECTRIC COMPANY | 7.496 | 2,486
+  NORTHROP GRUMMAN SYSTEMS CORPORATION | 7.154 | 5,278
+  GENERAL DYNAMICS LAND SYSTEMS INC. | 6.660 | 195
+  RAYTHEON/LOCKHEED MARTIN JAVELIN JV | 5.025 | 44
+  RTX CORPORATION | 4.585 | 1,357
+  L3HARRIS GLOBAL COMMUNICATIONS, INC. | 4.501 | 642
+  SIKORSKY AIRCRAFT CORPORATION | 4.050 | 69,080
+  BAE SYSTEMS LAND & ARMAMENTS L.P. | 4.037 | 354
+  HONEYWELL INTERNATIONAL INC. | 3.607 | 9,343
+  ROCKWELL COLLINS, INC. | 2.847 | 1,589
+  BAE SYSTEMS INFORMATION AND ELECTRONIC SYSTEMS INTEGRATION I | 2.727 | 840
+  CANADIAN COMMERCIAL CORPORATION | 2.694 | 1,316
+
+DONE
