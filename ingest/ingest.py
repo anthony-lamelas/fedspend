@@ -131,7 +131,14 @@ def ingest_one(award_type, fy, args):
         log(f"{award_type} FY{fy}: already done, skipping")
         return prior
 
-    listed = list_full_file(award_type, fy)
+    try:
+        listed = list_full_file(award_type, fy)
+    except Exception as e:  # API down for this year: record it and let the other years carry on
+        record = {"type": award_type, "fy": fy, "status": "failed", "error": str(e)[-3000:],
+                  "finished_utc": dt.datetime.utcnow().isoformat() + "Z"}
+        s3_put_json(args.bucket, manifest_key, record)
+        log(f"{award_type} FY{fy}: FAILED at listing: {e}")
+        return record
     if listed is None:
         log(f"{award_type} FY{fy}: no Full archive file published, skipping")
         return {"type": award_type, "fy": fy, "status": "not_published"}
