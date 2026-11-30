@@ -183,3 +183,18 @@ def test_ingest_one_records_failure_in_manifest(monkeypatch, tmp_path):
     result = ingest.ingest_one("contracts", 2024, _args(workdir=str(tmp_path)))
     assert result["status"] == "failed" and "403" in result["error"]
     assert [w["status"] for w in writes] == ["in_progress", "failed"]
+
+
+def test_ingest_one_records_listing_api_failure_instead_of_crashing_the_run(monkeypatch):
+    """Regression: a listing-API outage for one year must be recorded as failed, not abort every year."""
+    writes = []
+    monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
+    monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: writes.append(dict(obj)))
+
+    def api_down(t, fy):
+        raise RuntimeError("listing API failed for assistance FY2017 after retries: RemoteDisconnected")
+
+    monkeypatch.setattr(ingest, "list_full_file", api_down)
+    result = ingest.ingest_one("assistance", 2017, _args())
+    assert result["status"] == "failed" and "listing API failed" in result["error"]
+    assert writes and writes[-1]["status"] == "failed"  # visible in the manifest, so a rerun picks it up
