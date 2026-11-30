@@ -35,6 +35,12 @@ scripts/ingest/                                                 copy of these sc
 | `verify.py` | Compares S3 to the manifests and prints a totals table. |
 | `aws/*.json` | IAM trust policy and the bucket-scoped S3 policy for the machine's role. |
 
+**Known quirk:** FRED (the CPI source) times out for requests from AWS machines. If the CPI table fails on EC2, run it from a laptop instead; it writes to the same S3 location:
+
+```bash
+AWS_PROFILE=<your-profile> python ingest/fetch_reference.py --bucket fedspend --tables cpi
+```
+
 ## Being polite to USAspending (rate limits)
 
 - One listing-API call per zip, at least 3 s apart; on failure, waits 10/20/40/80/160 s (honoring `Retry-After`).
