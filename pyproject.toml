@@ -1,0 +1,30 @@
+[project]
+name = "fedspend"
+version = "0.1.0"
+description = "NYU CS-GY 6513 Big Data final project: federal spending lakehouse on AWS"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# ingest/ scripts are run as plain files on EC2, so tests import them as top-level modules.
+pythonpath = ["ingest"]
+addopts = "-ra --strict-markers"
+markers = [
+    "spark: needs a local SparkSession (Java 8/11/17); skipped when no compatible Java is found",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:xlrd.*",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["exploration"]  # one-off Dataproc scripts kept as a record
+
+[tool.ruff.lint]
+# Deliberately no pyupgrade ("UP") rules: ingest/ runs on Amazon Linux 2023's Python 3.9,
+# so it must not be auto-modernized to 3.10+ syntax.
+select = ["E", "F", "W", "I", "B"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ingest", "fetch_reference", "verify"]

@@ -8,6 +8,9 @@ data/
 *.orc
 *.avro
 
+# ...except tiny hand-made test fixtures, which must be committed for CI
+!tests/fixtures/**/*.csv
+
 # --- Credentials and local config ---
 .env
 .env.*
@@ -20,7 +23,6 @@ config.local.*
 # --- Personal AI-agent config (each teammate keeps their own) ---
 CLAUDE.md
 .claude/
-AGENTS.md
 .cursor/
 .kiro/
 
