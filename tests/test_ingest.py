@@ -118,20 +118,18 @@ def test_list_full_file_gives_up_after_all_retries(monkeypatch, sleeps):
     assert [s for s in sleeps if s in ingest.BACKOFF_S] == ingest.BACKOFF_S
 
 
-# ---------------------------------------------------------------- remote_size
-def test_remote_size_reads_final_content_length_after_redirects(monkeypatch):
+# ---------------------------------------------------------------- parse_content_length
+def test_parse_content_length_reads_final_value_after_redirects():
     headers = (
         "HTTP/1.1 301 Moved Permanently\r\nContent-Length: 162\r\nLocation: https://cdn.example/f.zip\r\n\r\n"
         "HTTP/2 200\r\ncontent-type: application/zip\r\ncontent-length: 1858000000\r\n\r\n"
     )
-    monkeypatch.setattr(ingest, "run", lambda cmd: headers)
-    assert ingest.remote_size("https://files.usaspending.gov/x.zip") == 1858000000
+    assert ingest.parse_content_length(headers) == 1858000000
 
 
-def test_remote_size_raises_when_no_content_length(monkeypatch):
-    monkeypatch.setattr(ingest, "run", lambda cmd: "HTTP/2 200\r\ncontent-type: text/html\r\n\r\n")
+def test_parse_content_length_raises_when_missing():
     with pytest.raises(RuntimeError, match="no Content-Length"):
-        ingest.remote_size("https://files.usaspending.gov/x.zip")
+        ingest.parse_content_length("HTTP/2 200\r\ncontent-type: text/html\r\n\r\n", "https://x/y.zip")
 
 
 # ---------------------------------------------------------------- ingest_one
@@ -176,10 +174,10 @@ def test_ingest_one_records_failure_in_manifest(monkeypatch, tmp_path):
     monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: writes.append(dict(obj)))
     monkeypatch.setattr(ingest, "list_full_file", lambda t, fy: ("FY2024_X_Full_1.zip", "https://x/FY2024.zip"))
 
-    def broken_size(url):
-        raise RuntimeError("server returned 403")
+    def broken_download(cmd):
+        raise RuntimeError("command failed (22): curl ... server returned 403")
 
-    monkeypatch.setattr(ingest, "remote_size", broken_size)
+    monkeypatch.setattr(ingest, "run", broken_download)
     result = ingest.ingest_one("contracts", 2024, _args(workdir=str(tmp_path)))
     assert result["status"] == "failed" and "403" in result["error"]
     assert [w["status"] for w in writes] == ["in_progress", "failed"]
@@ -198,3 +196,58 @@ def test_ingest_one_records_listing_api_failure_instead_of_crashing_the_run(monk
     result = ingest.ingest_one("assistance", 2017, _args())
     assert result["status"] == "failed" and "listing API failed" in result["error"]
     assert writes and writes[-1]["status"] == "failed"  # visible in the manifest, so a rerun picks it up
+
+
+# ---------------------------------------------------------------- circuit breaker and pause
+@pytest.fixture
+def breaker(monkeypatch):
+    monkeypatch.setattr(ingest, "_breaker", {"consecutive_failures": 0, "open": False, "limit": 2})
+    return ingest._breaker
+
+
+def test_breaker_opens_after_consecutive_failures_and_resets_on_success(breaker):
+    ingest.breaker_record(False)
+    ingest.breaker_record(True)   # a success in between resets the count
+    ingest.breaker_record(False)
+    assert not ingest.breaker_is_open()
+    ingest.breaker_record(False)  # second failure in a row
+    assert ingest.breaker_is_open()
+
+
+def test_open_breaker_skips_remaining_years_without_contacting_usaspending(monkeypatch, breaker):
+    breaker["open"] = True
+    monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
+
+    def must_not_be_called(*a, **k):
+        raise AssertionError("must not call USAspending while the breaker is open")
+
+    monkeypatch.setattr(ingest, "list_full_file", must_not_be_called)
+    result = ingest.ingest_one("contracts", 2017, _args())
+    assert result["status"] == "skipped"
+
+
+def test_two_failed_years_open_the_breaker(monkeypatch, breaker, sleeps):
+    monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
+    monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: None)
+
+    def api_down(t, fy):
+        raise RuntimeError("listing API failed after retries")
+
+    monkeypatch.setattr(ingest, "list_full_file", api_down)
+    statuses = [ingest.ingest_one("assistance", fy, _args())["status"] for fy in (2016, 2017, 2018)]
+    assert statuses == ["failed", "failed", "skipped"]
+
+
+def test_pause_is_honored_after_a_year_but_not_once_breaker_opens(monkeypatch, breaker, sleeps):
+    monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
+    monkeypatch.setattr(ingest, "_ingest_unit",
+                        lambda t, fy, args, key: {"type": t, "fy": fy, "status": "done"})
+    ingest.ingest_one("contracts", 2016, _args(pause_seconds=180))
+    assert 180 in sleeps
+
+    sleeps.clear()
+    monkeypatch.setattr(ingest, "_ingest_unit",
+                        lambda t, fy, args, key: {"type": t, "fy": fy, "status": "failed"})
+    ingest.ingest_one("contracts", 2017, _args(pause_seconds=180))
+    ingest.ingest_one("contracts", 2018, _args(pause_seconds=180))  # opens the breaker
+    assert sleeps == [180]  # paused after the first failure, not after the one that opened it
