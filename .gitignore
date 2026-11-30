@@ -20,7 +20,6 @@ config.local.*
 # --- Personal AI-agent config (each teammate keeps their own) ---
 CLAUDE.md
 .claude/
-AGENTS.md
 .cursor/
 .kiro/
 
