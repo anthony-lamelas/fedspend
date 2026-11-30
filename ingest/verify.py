@@ -2,7 +2,7 @@
 """Check what landed in S3 against the ingest manifests and print a totals table.
 
 Run from any machine with AWS CLI access to the bucket:
-  python verify.py --bucket fedspend --profile nyu
+  python verify.py --bucket fedspend --profile <your-profile>
 """
 import argparse
 import json
