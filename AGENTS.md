@@ -41,5 +41,11 @@ Keep fixtures tiny (tens of rows). Name tests after behavior, e.g. `test_dedupes
 - `ingest/` scripts run on the EC2 machine's system Python **3.9** (Amazon Linux 2023): keep them standard-library only and 3.9-compatible. Never `pip install` into that system Python (it breaks the AWS CLI); use a venv.
 - Spark tests are marked `@pytest.mark.spark` and need Java 8/11/17. They skip locally on newer Java and always run in CI (Java 17).
 
+### Raw data facts (from the ingest run)
+- **Assistance CSVs contain line breaks inside quoted text fields** (about 4% of records, mostly descriptions). Read them with `spark.read.option("multiLine", True).option("escape", '"')`; a plain line-based read silently splits those records into broken rows. Contracts CSVs had none in the files checked, but read both the same way. Add a `clean/` test fixture with a quoted multi-line description.
+- Manifest `lines` in `_ingest/manifest/*.json` counts line breaks, **not records**. Every archive CSV holds exactly 1,000,000 records except the last per year; take true row counts from Spark.
+- Contracts files have 297 columns and assistance 116, the same across FY2007–2026. Required columns are in `tests/fixtures/schema/required_columns.json`.
+- Assistance has no place-of-performance state column; state-level grant analysis uses `recipient_state_code`.
+
 ## Before finishing a change
 Run `ruff check .` and `pytest -q` locally and confirm they pass; mention in the PR what tests you added.

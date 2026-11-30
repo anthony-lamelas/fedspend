@@ -41,6 +41,8 @@ scripts/ingest/                                                 copy of these sc
 AWS_PROFILE=<your-profile> python ingest/fetch_reference.py --bucket fedspend --tables cpi
 ```
 
+**Line counts vs records:** the manifest's `lines` field counts line breaks. Assistance files have line breaks inside quoted text fields (about 4% of records), so their `lines` overstate rows; contracts counts equal rows + 1 header per file. Read the CSVs in Spark with `multiLine=true`.
+
 ## Being polite to USAspending (rate limits)
 
 - One listing-API call per zip, at least 3 s apart; on failure, waits 10/20/40/80/160 s (honoring `Retry-After`).
