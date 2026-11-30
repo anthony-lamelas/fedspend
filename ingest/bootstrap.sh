@@ -20,7 +20,7 @@ upload_log() { aws s3 cp "$LOG" "s3://$BUCKET/_ingest/logs/$RUN_ID.log" --only-s
 trap 'upload_log; shutdown -h now' EXIT
 
 echo "== $RUN_ID starting on $(hostname); args: $INGEST_ARGS; reference: $RUN_REFERENCE"
-dnf install -y -q unzip pigz python3-pip >/dev/null
+dnf install -y -q unzip pigz >/dev/null
 mkdir -p /data/ingest /opt/fedspend
 aws s3 cp "s3://$BUCKET/scripts/ingest/" /opt/fedspend/ --recursive --only-show-errors
 
@@ -29,9 +29,13 @@ aws s3 cp "s3://$BUCKET/scripts/ingest/" /opt/fedspend/ --recursive --only-show-
 
 STATUS=0
 if [ "$RUN_REFERENCE" = "yes" ]; then
-  pip3 install -q pandas openpyxl xlrd
-  python3 /opt/fedspend/fetch_reference.py --bucket "$BUCKET" || STATUS=1
+  # Never pip-install into the system Python: Amazon Linux's AWS CLI runs on it and breaks.
+  python3 -m venv /opt/venv || { dnf install -y -q python3-pip >/dev/null && python3 -m venv /opt/venv; }
+  /opt/venv/bin/pip install -q --upgrade pip
+  /opt/venv/bin/pip install -q pandas openpyxl xlrd
+  /opt/venv/bin/python /opt/fedspend/fetch_reference.py --bucket "$BUCKET" || STATUS=1
 fi
+aws --version || { echo "AWS CLI is broken; aborting"; exit 1; }
 # shellcheck disable=SC2086
 python3 /opt/fedspend/ingest.py --bucket "$BUCKET" --workdir /data/ingest $INGEST_ARGS || STATUS=1
 

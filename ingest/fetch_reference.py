@@ -46,12 +46,13 @@ SOURCES = {
 }
 
 FIPS_TO_USPS = {
-    "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT", "10": "DE", "11": "DC",
-    "12": "FL", "13": "GA", "15": "HI", "16": "ID", "17": "IL", "18": "IN", "19": "IA", "20": "KS", "21": "KY",
-    "22": "LA", "23": "ME", "24": "MD", "25": "MA", "26": "MI", "27": "MN", "28": "MS", "29": "MO", "30": "MT",
-    "31": "NE", "32": "NV", "33": "NH", "34": "NJ", "35": "NM", "36": "NY", "37": "NC", "38": "ND", "39": "OH",
-    "40": "OK", "41": "OR", "42": "PA", "44": "RI", "45": "SC", "46": "SD", "47": "TN", "48": "TX", "49": "UT",
-    "50": "VT", "51": "VA", "53": "WA", "54": "WV", "55": "WI", "56": "WY", "72": "PR",
+    "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT", "10": "DE",
+    "11": "DC", "12": "FL", "13": "GA", "15": "HI", "16": "ID", "17": "IL", "18": "IN", "19": "IA",
+    "20": "KS", "21": "KY", "22": "LA", "23": "ME", "24": "MD", "25": "MA", "26": "MI", "27": "MN",
+    "28": "MS", "29": "MO", "30": "MT", "31": "NE", "32": "NV", "33": "NH", "34": "NJ", "35": "NM",
+    "36": "NY", "37": "NC", "38": "ND", "39": "OH", "40": "OK", "41": "OR", "42": "PA", "44": "RI",
+    "45": "SC", "46": "SD", "47": "TN", "48": "TX", "49": "UT", "50": "VT", "51": "VA", "53": "WA",
+    "54": "WV", "55": "WI", "56": "WY", "72": "PR",
 }
 
 
@@ -133,13 +134,25 @@ def tidy_population(raw):
 
 def _find_code_title(df):
     """Return (code_col, title_col) by header text; NAICS sheets label them '<year> NAICS ... Code/Title'."""
-    code = next((c for c in df.columns if re.search(r"code", str(c), re.I)), None)
-    title = next((c for c in df.columns if re.search(r"title", str(c), re.I)), None)
+    # Whole words only, so a banner like "2022 NAICS Codes and Titles" is not mistaken for a header.
+    code = next((c for c in df.columns if re.search(r"\bcode\b", str(c), re.I)), None)
+    title = next((c for c in df.columns if re.search(r"\btitle\b", str(c), re.I)), None)
+    if code is not None and code == title:
+        return None, None
     return code, title
 
 
+def _excel_engine(data):
+    """Pick the pandas Excel engine from the file's first bytes, not its name."""
+    if data[:2] == b"PK":  # .xlsx is a zip container
+        return "openpyxl"
+    if data[:4] == b"\xd0\xcf\x11\xe0":  # legacy .xls (OLE2 compound file)
+        return "xlrd"
+    raise RuntimeError("unrecognized spreadsheet format (expected .xls or .xlsx)")
+
+
 def _read_naics_sheet(data, fname):
-    engine = "xlrd" if fname.endswith(".xls") else "openpyxl"
+    engine = _excel_engine(data)
     for header in range(0, 5):  # some sheets have a title row above the header
         df = pd.read_excel(io.BytesIO(data), header=header, dtype=str, engine=engine)
         code, title = _find_code_title(df)
@@ -157,7 +170,8 @@ def tidy_naics(raw):
         df["code"] = df["code"].astype(str).str.strip().str.replace(r"\.0$", "", regex=True)
         # 2017/2022 files flag some titles with a trailing superscript-style 'T' ("Soybean FarmingT");
         # drop it only when it follows a lowercase letter or ')', so real words are untouched.
-        df["title"] = df["title"].astype(str).str.strip().str.replace(r"(?<=[a-z)])T$", "", regex=True).str.strip()
+        titles = df["title"].astype(str).str.strip()
+        df["title"] = titles.str.replace(r"(?<=[a-z)])T$", "", regex=True).str.strip()
         df = df[df["code"].str.match(r"^\d{2}(-\d{2})?\d*$")]
         df["level"] = df["code"].map(lambda c: 2 if "-" in c else len(c))
         df.insert(0, "naics_version", ver)

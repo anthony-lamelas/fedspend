@@ -46,14 +46,16 @@ def main():
     objs = {o["Key"]: o["Size"] for o in list_objects(args.bucket, "", args.profile, args.region)}
     manifests = []
     for key in sorted(k for k in objs if k.startswith("_ingest/manifest/")):
-        res = subprocess.run(["aws", "s3", "cp", f"s3://{args.bucket}/{key}", "-", "--profile", args.profile,
-                              "--region", args.region] if args.profile else
-                             ["aws", "s3", "cp", f"s3://{args.bucket}/{key}", "-"], capture_output=True, text=True)
+        cmd = ["aws", "s3", "cp", f"s3://{args.bucket}/{key}", "-", "--region", args.region]
+        if args.profile:
+            cmd += ["--profile", args.profile]
+        res = subprocess.run(cmd, capture_output=True, text=True)
         manifests.append(json.loads(res.stdout))
 
     problems = []
     totals = defaultdict(lambda: defaultdict(int))
-    print(f"{'type':<11} {'FY':>4} {'status':<12} {'zip GB':>7} {'csv':>4} {'unzipped GB':>11} {'lines':>12}  check")
+    print(f"{'type':<11} {'FY':>4} {'status':<12} {'zip GB':>7} {'csv':>4} "
+          f"{'unzipped GB':>11} {'lines':>12}  check")
     for m in sorted(manifests, key=lambda m: (m["type"], m["fy"])):
         check = "ok"
         if m["status"] == "done":
@@ -63,24 +65,31 @@ def main():
             if missing:
                 check = f"{len(missing)} CSV MISSING"
             t = totals[m["type"]]
-            t["files"] += 1; t["zip"] += m["zip_bytes"]; t["csv"] += m["csv_files"]
-            t["unc"] += m["uncompressed_bytes"]; t["lines"] += m["lines"]
+            t["files"] += 1
+            t["zip"] += m["zip_bytes"]
+            t["csv"] += m["csv_files"]
+            t["unc"] += m["uncompressed_bytes"]
+            t["lines"] += m["lines"]
             t["gz"] += sum(objs.get(x["s3_key"], 0) for x in m["members"])
         elif m["status"] != "not_published":
             check = m.get("error", "")[:60]
         if check != "ok":
             problems.append(f"{m['type']} FY{m['fy']}: {check}")
         print(f"{m['type']:<11} {m['fy']:>4} {m['status']:<12} {m.get('zip_bytes', 0) / 1e9:>7.2f} "
-              f"{m.get('csv_files', 0):>4} {m.get('uncompressed_bytes', 0) / 1e9:>11.1f} {m.get('lines', 0):>12,}  {check}")
+              f"{m.get('csv_files', 0):>4} {m.get('uncompressed_bytes', 0) / 1e9:>11.1f} "
+              f"{m.get('lines', 0):>12,}  {check}")
 
     print()
     for t, v in totals.items():
-        print(f"TOTAL {t:<11} zips={v['files']:>2}  zip={v['zip'] / 1e9:6.1f} GB  csv files={v['csv']:>3}  "
-              f"unzipped={v['unc'] / 1e9:6.1f} GB  stored csv.gz={v['gz'] / 1e9:5.1f} GB  lines={v['lines']:,}")
+        print(f"TOTAL {t:<11} zips={v['files']:>2}  zip={v['zip'] / 1e9:6.1f} GB  "
+              f"csv files={v['csv']:>3}  unzipped={v['unc'] / 1e9:6.1f} GB  "
+              f"stored csv.gz={v['gz'] / 1e9:5.1f} GB  lines={v['lines']:,}")
     ref = sorted(k for k in objs if k.startswith("reference/") and "/raw/" not in k)
     print(f"\nreference tables: {', '.join(ref) or 'none'}")
     stored = sum(objs.values())
-    print(f"bucket total: {len(objs):,} objects, {stored / 1e9:.1f} GB  (~${stored / 1e9 * 0.023:.2f}/month at S3 Standard)")
+    monthly = stored / 1e9 * 0.023
+    print(f"bucket total: {len(objs):,} objects, {stored / 1e9:.1f} GB  "
+          f"(~${monthly:.2f}/month at S3 Standard)")
     if problems:
         print("\nPROBLEMS:\n  " + "\n  ".join(problems))
         sys.exit(1)

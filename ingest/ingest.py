@@ -53,7 +53,8 @@ def run(cmd, **kw):
     """Run a command; raise with its stderr on failure."""
     res = subprocess.run(cmd, capture_output=True, text=True, **kw)
     if res.returncode != 0:
-        raise RuntimeError(f"command failed ({res.returncode}): {cmd if isinstance(cmd, str) else ' '.join(cmd)}\n{res.stderr.strip()[-2000:]}")
+        shown = cmd if isinstance(cmd, str) else " ".join(cmd)
+        raise RuntimeError(f"command failed ({res.returncode}): {shown}\n{res.stderr.strip()[-2000:]}")
     return res.stdout
 
 
@@ -92,7 +93,8 @@ def list_full_file(award_type, fy):
 def remote_size(url):
     out = run(["curl", "-sSIL", "--max-time", "60", "--retry", "5", "--retry-all-errors",
                "-A", USER_AGENT, url])
-    sizes = [int(l.split(":", 1)[1]) for l in out.splitlines() if l.lower().startswith("content-length:")]
+    sizes = [int(line.split(":", 1)[1]) for line in out.splitlines()
+             if line.lower().startswith("content-length:")]
     if not sizes:
         raise RuntimeError(f"no Content-Length for {url}")
     return sizes[-1]
