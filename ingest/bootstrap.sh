@@ -7,7 +7,7 @@
 BUCKET="__BUCKET__"
 INGEST_ARGS="__INGEST_ARGS__"        # e.g. --types contracts --years 2024
 RUN_REFERENCE="__RUN_REFERENCE__"    # yes | no
-MAX_HOURS=4
+MAX_HOURS="__MAX_HOURS__"            # hard cutoff in hours, e.g. 4
 
 set -uo pipefail
 RUN_ID="run-$(date -u +%Y%m%dT%H%M%SZ)"

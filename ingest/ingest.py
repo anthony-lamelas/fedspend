@@ -90,14 +90,36 @@ def list_full_file(award_type, fy):
         time.sleep(delay)
 
 
-def remote_size(url):
-    out = run(["curl", "-sSIL", "--max-time", "60", "--retry", "5", "--retry-all-errors",
-               "-A", USER_AGENT, url])
-    sizes = [int(line.split(":", 1)[1]) for line in out.splitlines()
+def parse_content_length(headers_text, url=""):
+    """Return the final Content-Length from curl's dumped headers (after any redirects)."""
+    sizes = [int(line.split(":", 1)[1]) for line in headers_text.splitlines()
              if line.lower().startswith("content-length:")]
     if not sizes:
         raise RuntimeError(f"no Content-Length for {url}")
     return sizes[-1]
+
+
+# ---------------------------------------------------------------- circuit breaker
+# Stop starting new years after repeated failures, instead of hammering a server that is refusing us.
+_breaker_lock = threading.Lock()
+_breaker = {"consecutive_failures": 0, "open": False, "limit": 2}
+
+
+def breaker_record(ok):
+    with _breaker_lock:
+        if ok:
+            _breaker["consecutive_failures"] = 0
+            return
+        _breaker["consecutive_failures"] += 1
+        if _breaker["consecutive_failures"] >= _breaker["limit"] and not _breaker["open"]:
+            _breaker["open"] = True
+            log(f"circuit breaker open after {_breaker['consecutive_failures']} failures in a row: "
+                "not starting any more years this run")
+
+
+def breaker_is_open():
+    with _breaker_lock:
+        return _breaker["open"]
 
 
 # ---------------------------------------------------------------- S3 helpers
@@ -125,12 +147,27 @@ def s3_put_json(bucket, key, obj):
 
 # ---------------------------------------------------------------- one unit of work
 def ingest_one(award_type, fy, args):
+    """Process one type/year: skip if done, respect the circuit breaker, pause politely afterwards."""
     manifest_key = f"_ingest/manifest/{award_type}_FY{fy}.json"
     prior = s3_get_json(args.bucket, manifest_key)
     if prior and prior.get("status") == "done" and not args.force:
         log(f"{award_type} FY{fy}: already done, skipping")
         return prior
+    if breaker_is_open():
+        log(f"{award_type} FY{fy}: not started (circuit breaker open); a later run will pick it up")
+        return {"type": award_type, "fy": fy, "status": "skipped", "reason": "circuit breaker open"}
 
+    result = _ingest_unit(award_type, fy, args, manifest_key)
+    if result["status"] in ("done", "failed"):
+        breaker_record(result["status"] == "done")
+        pause = getattr(args, "pause_seconds", 0) or 0
+        if pause and not breaker_is_open():
+            log(f"pausing {pause}s before the next download (rate-limit courtesy)")
+            time.sleep(pause)
+    return result
+
+
+def _ingest_unit(award_type, fy, args, manifest_key):
     try:
         listed = list_full_file(award_type, fy)
     except Exception as e:  # API down for this year: record it and let the other years carry on
@@ -150,16 +187,21 @@ def ingest_one(award_type, fy, args):
 
     local = os.path.join(args.workdir, file_name)
     try:
-        # 1. download (resumable) and verify
-        expected = remote_size(url)
-        log(f"{award_type} FY{fy}: downloading {file_name} ({expected / 1e9:.2f} GB)")
+        # 1. download in ONE request (headers captured with -D, no separate HEAD) and verify
+        log(f"{award_type} FY{fy}: downloading {file_name}")
+        headers_file = local + ".headers"
         t0 = time.time()
-        run(["curl", "-fSL", "--retry", "8", "--retry-all-errors", "--retry-delay", "15",
-             "--connect-timeout", "30", "-C", "-", "-A", USER_AGENT, "-o", local, url])
+        if os.path.exists(local):
+            os.unlink(local)
+        run(["curl", "-fSL", "--retry", "3", "--retry-delay", "60", "--connect-timeout", "30",
+             "-A", USER_AGENT, "-D", headers_file, "-o", local, url])
+        with open(headers_file) as f:
+            expected = parse_content_length(f.read(), url)
+        os.unlink(headers_file)
         got = os.path.getsize(local)
         if got != expected:
             raise RuntimeError(f"size mismatch for {file_name}: got {got}, expected {expected}")
-        dl_s = time.time() - t0
+        dl_s = max(time.time() - t0, 0.001)
         run(["unzip", "-tqq", local])  # CRC check of every member
         log(f"{award_type} FY{fy}: downloaded and verified in {dl_s:.0f}s ({expected / dl_s / 1e6:.0f} MB/s)")
 
@@ -247,7 +289,11 @@ def main():
     p.add_argument("--gzip-level", type=int, default=6)
     p.add_argument("--force", action="store_true", help="redo units already marked done")
     p.add_argument("--keep-local", action="store_true", help="keep downloaded zips on disk")
+    p.add_argument("--pause-seconds", type=int, default=0, help="wait after each year (rate-limit courtesy)")
+    p.add_argument("--max-consecutive-failures", type=int, default=2,
+                   help="stop starting new years after this many failures in a row")
     args = p.parse_args()
+    _breaker["limit"] = args.max_consecutive_failures
 
     os.makedirs(args.workdir, exist_ok=True)
     units = [(t, y) for t in args.types.split(",") for y in parse_years(args.years)]
@@ -262,7 +308,8 @@ def main():
     done = [r for r in results if r.get("status") == "done"]
     failed = [r for r in results if r.get("status") == "failed"]
     log(f"finished: {len(done)} done, {len(failed)} failed, "
-        f"{sum(1 for r in results if r.get('status') == 'not_published')} not published")
+        f"{sum(1 for r in results if r.get('status') == 'not_published')} not published, "
+        f"{sum(1 for r in results if r.get('status') == 'skipped')} skipped by circuit breaker")
     for r in failed:
         log(f"  FAILED {r['type']} FY{r['fy']}: {r.get('error', '')[:300]}")
     sys.exit(1 if failed else 0)
