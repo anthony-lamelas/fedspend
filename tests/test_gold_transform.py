@@ -242,6 +242,8 @@ def test_recipient_fy_excludes_aggregate_records_and_shares_sum_to_one(txn):
     by_group = {}
     for r in rows:
         by_group.setdefault((r["fy"], r["category"]), []).append(r["share_of_category"])
+    # a category whose yearly total is $0 (the FY2024 loan) has no meaningful share: null, not a crash
+    assert by_group.pop((2024, "loan")) == [None]
     assert all(sum(s) == pytest.approx(1.0) for s in by_group.values())
 
 
