@@ -48,5 +48,12 @@ Keep fixtures tiny (tens of rows). Name tests after behavior, e.g. `test_dedupes
 - Assistance has no place-of-performance state *code*, but it does have the state FIPS number and name; silver derives `place_state_code` from the FIPS number.
 - Contracts carry company IDs for every year (`recipient_uei` 100%, `recipient_parent_uei` 97–100%, even FY2007). Most assistance rows are aggregate records (payments to individuals) with no company ID.
 
+### Querying (Athena)
+- Use **`fedspend_gold`** for analysis and charts; go to `fedspend_silver` only when gold lacks a column. Never query raw CSVs.
+- Always **filter on the partition column** (`fy`, or `first_fy` for award tables) and **select only the needed columns**. Never `SELECT *` on contracts, assistance or the award tables.
+- The `primary` workgroup caps each query at 10 GB scanned (about $0.05). A query that hits the cap needs a better filter, not a higher cap.
+- Report numbers should be pinned with Iceberg time travel (`FOR TIMESTAMP AS OF ...`) and the snapshot time noted in the report.
+- Constant dollars are FY2026 dollars (`*_fy2026usd`). FY2026 CPI averages 11 months, because October 2025 was never published.
+
 ## Before finishing a change
 Run `ruff check .` and `pytest -q` locally and confirm they pass; mention in the PR what tests you added.
