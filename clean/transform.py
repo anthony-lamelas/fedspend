@@ -37,7 +37,8 @@ def _cast(col, kind: str):
     if kind == "int":
         return text.cast("int")
     if kind == "date":
-        return F.to_date(text, "yyyy-MM-dd")
+        # Some date columns carry a time part ("2024-07-03 00:00:00"); keep only the date.
+        return F.when(text.rlike(r"^\d{4}-\d{2}-\d{2}"), F.to_date(F.substring(text, 1, 10), "yyyy-MM-dd"))
     if kind == "ts":
         return F.to_timestamp(F.regexp_replace(text, r"\+00(:00)?$", ""))
     if kind == "bool":

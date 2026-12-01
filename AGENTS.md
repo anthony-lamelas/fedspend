@@ -45,7 +45,8 @@ Keep fixtures tiny (tens of rows). Name tests after behavior, e.g. `test_dedupes
 - **Assistance CSVs contain line breaks inside quoted text fields** (about 4% of records, mostly descriptions). Read them with `spark.read.option("multiLine", True).option("escape", '"')`; a plain line-based read silently splits those records into broken rows. Contracts CSVs had none in the files checked, but read both the same way. Add a `clean/` test fixture with a quoted multi-line description.
 - Manifest `lines` in `_ingest/manifest/*.json` counts line breaks, **not records**. Every archive CSV holds exactly 1,000,000 records except the last per year; take true row counts from Spark.
 - Contracts files have 297 columns and assistance 116, the same across FY2007–2026. Required columns are in `tests/fixtures/schema/required_columns.json`.
-- Assistance has no place-of-performance state column; state-level grant analysis uses `recipient_state_code`.
+- Assistance has no place-of-performance state *code*, but it does have the state FIPS number and name; silver derives `place_state_code` from the FIPS number.
+- Contracts carry company IDs for every year (`recipient_uei` 100%, `recipient_parent_uei` 97–100%, even FY2007). Most assistance rows are aggregate records (payments to individuals) with no company ID.
 
 ## Before finishing a change
 Run `ruff check .` and `pytest -q` locally and confirm they pass; mention in the PR what tests you added.

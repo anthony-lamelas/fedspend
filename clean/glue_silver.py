@@ -159,6 +159,7 @@ def main(argv):
              .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
              .config("spark.sql.session.timeZone", "UTC")
              .config("spark.sql.ansi.enabled", "false")
+             .config("spark.sql.legacy.timeParserPolicy", "CORRECTED")  # bad dates -> null, not failure
              .getOrCreate())
     run_id = dt.datetime.now(dt.timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
     if args["dataset"] == "reference":
