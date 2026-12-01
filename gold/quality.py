@@ -40,8 +40,13 @@ def check_award_rollup(name: str, awards: DataFrame, silver: DataFrame, award_ke
                    f"{got_total} vs {exp_total}")]
 
 
+MIN_CPI_MONTHS = 11  # BLS never published October 2025 CPI (government shutdown), so FY2026 has 11
+
+
 def check_cpi(cpi: DataFrame) -> list:
     rows = {r["fy"]: r["months"] for r in cpi.collect()}
-    full = sorted(fy for fy, m in rows.items() if m == 12)
-    return [_check("cpi_fy: complete fiscal years 2007-2026", full == list(range(FIRST_FY, LAST_FY + 1)),
-                   f"years with 12 months: {full[:3]}...{full[-3:]}" if full else "none")]
+    years = list(range(FIRST_FY, LAST_FY + 1))
+    short = {fy: rows.get(fy, 0) for fy in years if rows.get(fy, 0) < 12}
+    ok = all(rows.get(fy, 0) >= MIN_CPI_MONTHS for fy in years)
+    return [_check(f"cpi_fy: every fiscal year 2007-2026 has at least {MIN_CPI_MONTHS} months", ok,
+                   f"years with fewer than 12 months: {short}" if short else "all years have 12 months")]

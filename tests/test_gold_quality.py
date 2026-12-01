@@ -40,12 +40,25 @@ def test_award_rollup_fails_when_an_award_is_missing(txn):
     assert all(ok.values()) and not any(bad.values())
 
 
-def test_cpi_check_requires_twelve_months_for_every_fiscal_year(spark):
-    full = [(dt.date(y if m < 10 else y - 1, m, 1), 100.0) for y in range(2007, 2027) for m in range(1, 13)]
-    cpi = transform.cpi_fy(spark.createDataFrame(full, "date date, cpi double"))
-    assert all(_names(quality.check_cpi(cpi)).values())
-    gap = transform.cpi_fy(spark.createDataFrame(full[:-1], "date date, cpi double"))
-    assert not any(_names(quality.check_cpi(gap)).values())
+def _cpi(spark, drop=()):
+    rows = [(dt.date(y if m < 10 else y - 1, m, 1), 100.0) for y in range(2007, 2027) for m in range(1, 13)]
+    rows = [r for r in rows if r[0] not in drop]
+    return transform.cpi_fy(spark.createDataFrame(rows, "date date, cpi double"))
+
+
+def test_cpi_check_passes_with_every_month(spark):
+    assert all(_names(quality.check_cpi(_cpi(spark))).values())
+
+
+def test_cpi_check_tolerates_the_unpublished_october_2025(spark):
+    """Regression: BLS never published October 2025 CPI (shutdown), so FY2026 has 11 months."""
+    checks = quality.check_cpi(_cpi(spark, drop={dt.date(2025, 10, 1)}))
+    assert checks[0]["passed"] and "2026: 11" in checks[0]["detail"]
+
+
+def test_cpi_check_fails_when_two_months_are_missing(spark):
+    checks = quality.check_cpi(_cpi(spark, drop={dt.date(2025, 10, 1), dt.date(2025, 11, 1)}))
+    assert not checks[0]["passed"]
 
 
 def test_parse_tables():
