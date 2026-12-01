@@ -1,5 +1,6 @@
 """Gold transformations on hand-built silver rows with answers worked out by hand."""
 import datetime as dt
+import re
 from decimal import Decimal as D
 
 import pytest
@@ -53,7 +54,8 @@ def _contract(key, award, date, fy, obligation, **kw):
 
 
 def _rows(schema, dicts):
-    names = [c.strip().split(" ")[0] for c in schema.split(",")]
+    # split on commas that are not inside parentheses, e.g. "decimal(23,2)"
+    names = [c.strip().split(" ")[0] for c in re.split(r",(?![^(]*\))", schema)]
     return [tuple(d.get(n) for n in names) for d in dicts]
 
 
