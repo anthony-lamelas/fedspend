@@ -5,6 +5,8 @@ from pyspark.sql import functions as F
 from clean import schema
 from clean.transform import output_name
 
+MANIFEST_TOLERANCE = 0.0001  # 0.01%: largest real gap seen is FY2015 contracts, 149 of 4.38M rows (0.003%)
+
 
 def build_report(silver: DataFrame, dataset: str, rows_read_by_fy: dict, expected_years: list,
                  expected_rows_by_fy: dict = None) -> dict:
@@ -41,10 +43,15 @@ def build_report(silver: DataFrame, dataset: str, rows_read_by_fy: dict, expecte
                f"read {rows_read}, wrote {totals['rows']}"),
     ]
     if expected_rows_by_fy:
-        diffs = {fy: (rows_read_by_fy.get(fy, 0), n) for fy, n in expected_rows_by_fy.items()
-                 if rows_read_by_fy.get(fy, 0) != n}
-        checks.append(_check("rows read match ingest manifests", not diffs,
-                             f"(read, expected) by fy: {diffs}" if diffs else "exact match"))
+        # Manifests count line breaks, and a few older contract records contain line breaks inside a
+        # field (e.g. a country name), so rows read can be slightly BELOW the manifest, never above.
+        gaps = {fy: n - rows_read_by_fy.get(fy, 0) for fy, n in expected_rows_by_fy.items()}
+        bad = {fy: g for fy, g in gaps.items()
+               if g < 0 or g > MANIFEST_TOLERANCE * expected_rows_by_fy[fy]}
+        nonzero = {fy: g for fy, g in gaps.items() if g}
+        checks.append(_check("rows read match ingest manifests", not bad,
+                             f"out of tolerance (manifest - read): {bad}" if bad else
+                             f"within {MANIFEST_TOLERANCE:.2%}; gaps from in-field line breaks: {nonzero}"))
 
     return {
         "dataset": dataset,

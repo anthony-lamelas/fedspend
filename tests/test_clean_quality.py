@@ -42,8 +42,27 @@ def test_null_keys_fail(silver):
     assert _checks(report)["no null award keys"] is False
 
 
-def test_manifest_mismatch_fails_and_exact_match_passes(silver):
-    ok = quality.build_report(silver, "contracts", {2024: 8}, [2024], expected_rows_by_fy={2024: 8})
-    bad = quality.build_report(silver, "contracts", {2024: 8}, [2024], expected_rows_by_fy={2024: 9})
-    assert _checks(ok)["rows read match ingest manifests"] is True
-    assert _checks(bad)["rows read match ingest manifests"] is False
+MANIFEST_CHECK = "rows read match ingest manifests"
+
+
+def _manifest_check(silver, read, expected):
+    report = quality.build_report(silver, "contracts", {2024: read}, [2024],
+                                  expected_rows_by_fy={2024: expected})
+    return _checks(report)[MANIFEST_CHECK]
+
+
+def test_manifest_exact_match_passes(silver):
+    assert _manifest_check(silver, 8, 8) is True
+
+
+def test_tiny_gap_from_in_field_line_breaks_passes(silver):
+    """Regression: FY2007 had 4 records with line breaks in a country-name field (4,112,376 vs 4,112,380)."""
+    assert _manifest_check(silver, 4_112_376, 4_112_380) is True
+
+
+def test_large_gap_fails_like_a_missing_file(silver):
+    assert _manifest_check(silver, 3_112_376, 4_112_380) is False
+
+
+def test_reading_more_rows_than_the_manifest_fails(silver):
+    assert _manifest_check(silver, 9, 8) is False
