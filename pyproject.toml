@@ -28,4 +28,4 @@ extend-exclude = ["exploration"]  # one-off Dataproc scripts kept as a record
 select = ["E", "F", "W", "I", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["clean", "ingest", "fetch_reference", "verify"]
+known-first-party = ["clean", "gold", "ingest", "fetch_reference", "verify"]
