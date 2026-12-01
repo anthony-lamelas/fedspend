@@ -161,3 +161,12 @@ def test_reference_casting_pads_fips_and_types_numbers(spark):
     raw = spark.createDataFrame([("6", "CA", "California", "2024", "39431263", "Vintage 2025")], cols)
     row = transform.cast_reference(raw, "state_population").first()
     assert row["state_fips"] == "06" and row["year"] == 2024 and row["population"] == 39431263
+
+
+def test_reference_csv_keeps_multi_line_program_descriptions_whole(spark, fixtures_dir_module):
+    """Regression: 2,856 Assistance Listings became 2,872 rows when line breaks split records."""
+    path = (fixtures_dir_module / "clean" / "reference" / "assistance_listings.csv").resolve().as_uri()
+    df = transform.cast_reference(glue_silver.read_reference_csv(spark, path), "assistance_listings")
+    rows = {r["program_number"]: r for r in df.collect()}
+    assert len(rows) == 3
+    assert rows["93.243"]["types_of_assistance"] == "Project Grants;\nCooperative Agreements"

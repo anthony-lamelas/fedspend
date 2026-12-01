@@ -65,6 +65,11 @@ def read_raw(spark: SparkSession, bucket_uri: str, dataset: str, years: list) ->
     return reader.csv(raw_paths(bucket_uri, dataset, years))
 
 
+def read_reference_csv(spark: SparkSession, path: str) -> DataFrame:
+    """Reference CSVs need multiLine too: Assistance Listings descriptions contain line breaks."""
+    return spark.read.options(**transform.RAW_CSV_OPTIONS).csv(path)
+
+
 def register_table(spark: SparkSession, table: str, df: DataFrame, location: str, partition_col=None):
     spark.sql(f"CREATE DATABASE IF NOT EXISTS {DATABASE}")
     spark.sql(f"DROP TABLE IF EXISTS {DATABASE}.{table}")  # external table: drops metadata only, not data
@@ -123,7 +128,7 @@ def run_reference(spark, bucket: str, run_id: str):
     uri = f"s3://{bucket}"
     summary = {"run_id": run_id, "tables": {}}
     for table, src in transform.REFERENCE_SOURCES.items():
-        raw = spark.read.option("header", "true").option("inferSchema", "false").csv(f"{uri}/reference/{src}")
+        raw = read_reference_csv(spark, f"{uri}/reference/{src}")
         df = transform.cast_reference(raw, table)
         location = f"{uri}/silver/reference/{table}/"
         df.coalesce(1).write.mode("overwrite").parquet(location)
