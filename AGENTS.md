@@ -49,6 +49,7 @@ Keep fixtures tiny (tens of rows). Name tests after behavior, e.g. `test_dedupes
 - Contracts carry company IDs for every year (`recipient_uei` 100%, `recipient_parent_uei` 97–100%, even FY2007). Most assistance rows are aggregate records (payments to individuals) with no company ID.
 
 ### Querying (Athena)
+Console walkthrough and starter queries: `docs/athena-console.md`.
 - Use **`fedspend_gold`** for analysis and charts; go to `fedspend_silver` only when gold lacks a column. Never query raw CSVs.
 - Always **filter on the partition column** (`fy`, or `first_fy` for award tables) and **select only the needed columns**. Never `SELECT *` on contracts, assistance or the award tables.
 - The `primary` workgroup caps each query at 10 GB scanned (about $0.05). A query that hits the cap needs a better filter, not a higher cap.
