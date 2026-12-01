@@ -14,10 +14,13 @@ FIPS_TO_USPS = {
 TERRITORY_FIPS_TO_USPS = {"60": "AS", "66": "GU", "69": "MP", "78": "VI"}
 ALL_FIPS_TO_USPS = {**FIPS_TO_USPS, **TERRITORY_FIPS_TO_USPS}
 
-# Assistance type codes (USAspending data dictionary).
-GRANT_TYPES = ["02", "03", "04", "05"]          # block, formula, project grant; cooperative agreement
-BENEFIT_PAYMENT_TYPES = ["06", "10"]            # direct payments (specified / unrestricted use)
-LOAN_TYPES = ["07", "08"]                       # direct loan; guaranteed or insured loan
+# Assistance type codes (USAspending data dictionary). Newer records also use "F0xx" codes
+# (seen in FY2024: F001 grant, F002 cooperative agreement, F003 direct loan, F004 loan guarantee,
+# F006 direct payment for specified use); both styles map to the same groups.
+# Code 11 / F010 ("other ... financial assistance") is intentionally in no group.
+GRANT_TYPES = ["02", "03", "04", "05", "F001", "F002"]
+BENEFIT_PAYMENT_TYPES = ["06", "10", "F006"]
+LOAN_TYPES = ["07", "08", "F003", "F004"]
 INSURANCE_TYPES = ["09"]
 
 # Assistance record types: 1 = aggregate record, 2 = non-aggregate, 3 = aggregate to individuals (redacted).

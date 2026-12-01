@@ -27,6 +27,12 @@
         "arn:aws:s3:::fedspend/_quality/*",
         "arn:aws:s3:::fedspend/glue-temp/*"
       ]
+    },
+    {
+      "Sid": "GlueFolderMarkers",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::fedspend/*_$folder$"
     }
   ]
 }
