@@ -160,6 +160,9 @@ def main(argv):
              .config("spark.sql.session.timeZone", "UTC")
              .config("spark.sql.ansi.enabled", "false")
              .config("spark.sql.legacy.timeParserPolicy", "CORRECTED")  # bad dates -> null, not failure
+             # write any remaining pre-1582 values in the modern (proleptic Gregorian) calendar
+             .config("spark.sql.parquet.datetimeRebaseModeInWrite", "CORRECTED")
+             .config("spark.sql.parquet.int96RebaseModeInWrite", "CORRECTED")
              .getOrCreate())
     run_id = dt.datetime.now(dt.timezone.utc).strftime("run-%Y%m%dT%H%M%SZ")
     if args["dataset"] == "reference":

@@ -28,6 +28,14 @@ def _clean_text(col):
     return F.when(trimmed == "", None).otherwise(trimmed)
 
 
+MIN_YEAR, MAX_YEAR = 1900, 2100  # dates outside this range are typos (e.g. year 0201), treated as invalid
+
+
+def _plausible(date_col):
+    """Null out dates/timestamps with impossible years (also keeps Parquet writes from failing)."""
+    return F.when(F.year(date_col).between(MIN_YEAR, MAX_YEAR), date_col)
+
+
 def _cast(col, kind: str):
     text = _clean_text(col)
     if kind == "string":
@@ -38,9 +46,10 @@ def _cast(col, kind: str):
         return text.cast("int")
     if kind == "date":
         # Some date columns carry a time part ("2024-07-03 00:00:00"); keep only the date.
-        return F.when(text.rlike(r"^\d{4}-\d{2}-\d{2}"), F.to_date(F.substring(text, 1, 10), "yyyy-MM-dd"))
+        parsed = F.when(text.rlike(r"^\d{4}-\d{2}-\d{2}"), F.to_date(F.substring(text, 1, 10), "yyyy-MM-dd"))
+        return _plausible(parsed)
     if kind == "ts":
-        return F.to_timestamp(F.regexp_replace(text, r"\+00(:00)?$", ""))
+        return _plausible(F.to_timestamp(F.regexp_replace(text, r"\+00(:00)?$", "")))
     if kind == "bool":
         low = F.lower(text)
         return F.when(low.isin("t", "true"), True).when(low.isin("f", "false"), False)

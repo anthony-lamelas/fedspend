@@ -53,6 +53,13 @@ def test_dates_and_timestamps_parse_and_bad_values_become_null(contracts):
     assert contracts["T7"]["last_modified_date"] is None
 
 
+def test_impossible_year_dates_become_null(contracts):
+    """Regression: a year-0201 typo stopped the full Glue build at the Parquet write."""
+    assert contracts["T4"]["action_date"] is None
+    assert contracts["T4"]["last_modified_date"] is None
+    assert contracts["T4"]["federal_action_obligation"] is not None  # the rest of the row is kept
+
+
 def test_dates_with_a_time_part_keep_just_the_date(contracts):
     """Regression: '2024-03-01 00:00:00' in a date column failed the first Glue run."""
     assert contracts["T3"]["action_date"] == dt.date(2024, 3, 1)
