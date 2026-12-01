@@ -1,0 +1,9 @@
+contract_transaction_unique_key,contract_award_unique_key,modification_number,parent_award_id_piid,federal_action_obligation,base_and_all_options_value,obligated_amount_from_COVID-19_supplementals_for_overall_award,action_date,action_date_fiscal_year,last_modified_date,awarding_agency_code,recipient_uei,recipient_parent_uei,recipient_duns,recipient_name,primary_place_of_performance_state_code,action_type,number_of_offers_received,contracting_officers_determination_of_business_size_code,small_disadvantaged_business,transaction_description
+T1,A1,0,,1000.50,5000.00,0.00,2023-10-01,2024,2023-10-02 08:00:00+00,097,U1,P1,,LOCKHEED MARTIN CORPORATION,va,,1,S,t,AIRCRAFT PARTS
+T2,A1,P00001,,-250.00,5000.00,,2024-01-15,2024,2024-01-16 09:30:00.123456+00,097,U1,P1,,LOCKHEED MARTIN CORP,VA,TERMINATE FOR CONVENIENCE (COMPLETE OR PARTIAL),,S,f,PARTIAL TERMINATION
+T2,A1,P00001,,-999.00,5000.00,,2024-01-15,2024,2024-01-15 09:30:00+00,097,U1,P1,,LOCKHEED MARTIN CORP,VA,TERMINATE FOR CONVENIENCE (COMPLETE OR PARTIAL),,S,f,STALE VERSION
+T3,A3,0,GS-35F-0001,200.00,200.00,,2024-03-01,2024,2024-03-01 00:00:00+00,047,U3,,,SMALL TECH LLC,TX,,3,S,f,LAPTOPS
+T4,A4,0,,75.25,,,2024-04-01,2024,2024-04-01 00:00:00+00,036,,,123456789,OLD VENDOR,CA,,,O,f,SUPPLIES
+T5,A5,0,,10.00,,,2024-05-01,2024,2024-05-01 00:00:00+00,036,,,,"Acme Widgets, Inc.",,,,,,WIDGETS
+T6,A6,0,,20.00,,,2024-05-02,2024,2024-05-02 00:00:00+00,036,,,,ACME WIDGETS INC,,,,,,MORE WIDGETS
+T7,A7,0,,,,,2024-13-45,2023,not a timestamp,036,U7,,,BROKEN ROW CO,,,,,,BAD DATA
