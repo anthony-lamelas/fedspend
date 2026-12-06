@@ -107,77 +107,10 @@ CONTRACTS = {
     "usaspending_permalink": "string",
 }
 
-ASSISTANCE = {
-    # keys and identifiers
-    "assistance_transaction_unique_key": "string",
-    "assistance_award_unique_key": "string",
-    "award_id_fain": "string",
-    "award_id_uri": "string",
-    "modification_number": "string",
-    # money
-    "federal_action_obligation": "money",
-    "total_obligated_amount": "money",
-    "non_federal_funding_amount": "money",
-    "face_value_of_loan": "money",
-    "original_loan_subsidy_cost": "money",
-    "obligated_amount_from_COVID-19_supplementals_for_overall_award": "money",
-    "obligated_amount_from_IIJA_supplemental_for_overall_award": "money",
-    "disaster_emergency_fund_codes_for_overall_award": "string",
-    # dates
-    "action_date": "date",
-    "action_date_fiscal_year": "int",
-    "period_of_performance_start_date": "date",
-    "period_of_performance_current_end_date": "date",
-    "last_modified_date": "ts",
-    # who funds
-    "awarding_agency_code": "string",
-    "awarding_agency_name": "string",
-    "awarding_sub_agency_code": "string",
-    "awarding_sub_agency_name": "string",
-    "awarding_office_name": "string",
-    "funding_agency_code": "string",
-    "funding_agency_name": "string",
-    # who receives
-    "recipient_uei": "string",
-    "recipient_duns": "string",
-    "recipient_name": "string",
-    "recipient_parent_uei": "string",
-    "recipient_parent_duns": "string",
-    "recipient_parent_name": "string",
-    "recipient_country_code": "string",
-    "recipient_state_code": "string",
-    "prime_award_transaction_recipient_county_fips_code": "string",
-    "prime_award_transaction_recipient_cd_current": "string",
-    # where the money is used
-    "primary_place_of_performance_scope": "string",
-    "primary_place_of_performance_country_code": "string",
-    "prime_award_transaction_place_of_performance_state_fips_code": "string",
-    "primary_place_of_performance_state_name": "string",
-    "prime_award_transaction_place_of_performance_county_fips_code": "string",
-    "primary_place_of_performance_county_name": "string",
-    "prime_award_transaction_place_of_performance_cd_current": "string",
-    # program and award type
-    "cfda_number": "string",
-    "cfda_title": "string",
-    "funding_opportunity_number": "string",
-    "assistance_type_code": "string",
-    "assistance_type_description": "string",
-    "record_type_code": "string",
-    "business_types_code": "string",
-    "business_types_description": "string",
-    "correction_delete_indicator_code": "string",
-    "action_type_code": "string",
-    "action_type_description": "string",
-    "transaction_description": "string",
-    "prime_award_base_transaction_description": "string",
-    "usaspending_permalink": "string",
-}
+DATASETS = {"contracts": CONTRACTS}
 
-DATASETS = {"contracts": CONTRACTS, "assistance": ASSISTANCE}
-
-TRANSACTION_KEY = {"contracts": "contract_transaction_unique_key",
-                   "assistance": "assistance_transaction_unique_key"}
-AWARD_KEY = {"contracts": "contract_award_unique_key", "assistance": "assistance_award_unique_key"}
+TRANSACTION_KEY = {"contracts": "contract_transaction_unique_key"}
+AWARD_KEY = {"contracts": "contract_award_unique_key"}
 
 # Sort order inside each fiscal-year partition: groups similar values together so Parquet's
 # per-row-group min/max statistics let queries filtering on agency or date skip data.

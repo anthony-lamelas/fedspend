@@ -7,7 +7,6 @@ then write one tidy CSV that Spark / Athena can read directly.
   cpi                  FRED CPIAUCSL (CPI-U, all items, monthly, seasonally adjusted)
   population           Census state population estimates 2000-2025 (three vintages)
   naics                Census NAICS code lists, 2007 / 2012 / 2017 / 2022 editions
-  assistance_listings  SAM.gov Assistance Listings (formerly CFDA) public extract
 
 Needs: pandas, openpyxl (xlsx), xlrd (xls), and the AWS CLI on PATH.
 Example:  python3 fetch_reference.py --bucket fedspend
@@ -38,10 +37,6 @@ SOURCES = {
         ("2-digit_2012_Codes.xls", "https://www.census.gov/naics/2012NAICS/2-digit_2012_Codes.xls"),
         ("2-6_digit_2017_Codes.xlsx", "https://www.census.gov/naics/2017NAICS/2-6%20digit_2017_Codes.xlsx"),
         ("2-6_digit_2022_Codes.xlsx", "https://www.census.gov/naics/2022NAICS/2-6%20digit_2022_Codes.xlsx"),
-    ],
-    "assistance_listings": [
-        ("AssistanceListings_DataGov_PUBLIC_CURRENT.csv",
-         "https://sam.gov/api/prod/fileextractservices/v1/api/download/Assistance%20Listings/datagov/AssistanceListings_DataGov_PUBLIC_CURRENT.csv?privacy=Public"),
     ],
 }
 
@@ -179,25 +174,9 @@ def tidy_naics(raw):
     return pd.concat(frames, ignore_index=True)
 
 
-def tidy_assistance_listings(raw):
-    data = raw["AssistanceListings_DataGov_PUBLIC_CURRENT.csv"]
-    try:
-        df = pd.read_csv(io.BytesIO(data), dtype=str, encoding="utf-8")
-    except UnicodeDecodeError:
-        df = pd.read_csv(io.BytesIO(data), dtype=str, encoding="latin-1")
-    keep = {"Program Number": "program_number", "Program Title": "program_title",
-            "Popular Name (020)": "popular_name", "Federal Agency (030)": "federal_agency",
-            "Types of Assistance (060)": "types_of_assistance"}
-    missing = [c for c in keep if c not in df.columns]
-    if missing:
-        raise RuntimeError(f"Assistance Listings columns changed; missing {missing}")
-    return df[list(keep)].rename(columns=keep)
-
-
 BUILDERS = {"cpi": ("cpi_monthly.csv", tidy_cpi),
             "population": ("state_population.csv", tidy_population),
-            "naics": ("naics_codes.csv", tidy_naics),
-            "assistance_listings": ("assistance_listings.csv", tidy_assistance_listings)}
+            "naics": ("naics_codes.csv", tidy_naics)}
 
 
 def main():

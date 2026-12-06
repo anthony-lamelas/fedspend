@@ -1,20 +1,19 @@
 # ingest
 
-Lands the raw data in S3 (**bronze layer**): USAspending's full Award Data Archive (contracts and assistance, FY2007–FY2026) plus four small reference tables.
+Lands the raw data in S3 (**bronze layer**): USAspending's full Award Data Archive for contracts (FY2007–FY2026) plus three small reference tables.
 
 ## What gets pulled
 
 | Dataset | Years | Zips | Zipped | Unzipped | CSV files |
 |---|---|---|---|---|---|
 | Contracts | FY2007–2026 | 20 | 28.8 GB | 203 GB | 108 |
-| Assistance | FY2007–2026 | 20 | 19.6 GB | 162 GB | 140 |
 
-Reference tables: CPI (FRED `CPIAUCSL`), state population (Census, 2000–2025), NAICS codes (2007/2012/2017/2022 editions), Assistance Listings (SAM.gov).
+Reference tables: CPI (FRED `CPIAUCSL`), state population (Census, 2000–2025), NAICS codes (2007/2012/2017/2022 editions).
 
 ## S3 layout (`s3://fedspend/`)
 
 ```
-raw/zips/<type>/FY2024_All_Contracts_Full_20261106.zip         untouched originals
+raw/zips/<type>/FY2024_All_Contracts_Full_20261106.zip         untouched originals (see note below)
 raw/csv/<type>/fy=2024/FY2024_All_Contracts_Full_20261106_1.csv.gz   what Spark reads
 reference/<table>/raw/...                                       untouched sources
 reference/<table>/<table>.csv                                   tidy CSV for Spark/Athena
@@ -22,6 +21,8 @@ _ingest/manifest/<type>_FY<year>.json                           what was pulled:
 _ingest/logs/run-<timestamp>.log                                machine log (updated every 2 min)
 scripts/ingest/                                                 copy of these scripts for the machine
 ```
+
+**Storage cleanup (December 2026):** the zips in `raw/zips/` were deleted after the CSVs were verified, since the `raw/csv/` copies hold the same records, and the assistance data was removed because the project covers contracts only. A re-run of `ingest.py` uploads the zip again; delete it afterwards, or `verify.py` will count it.
 
 `fy=YYYY` folders let Spark and Athena treat fiscal year as a column and skip years a query doesn't need.
 
@@ -41,7 +42,7 @@ scripts/ingest/                                                 copy of these sc
 AWS_PROFILE=<your-profile> python ingest/fetch_reference.py --bucket fedspend --tables cpi
 ```
 
-**Line counts vs records:** the manifest's `lines` field counts line breaks. Assistance files have line breaks inside quoted text fields (about 4% of records), so their `lines` overstate rows; contracts counts equal rows + 1 header per file except for a handful of older records (gaps of 4–149 rows a year, under 0.01%). Read the CSVs in Spark with `multiLine=true`.
+**Line counts vs records:** the manifest's `lines` field counts line breaks. Contracts counts equal rows + 1 header per file except for a handful of older records with line breaks inside quoted text (gaps of 4–149 rows a year, under 0.01%). Read the CSVs in Spark with `multiLine=true`.
 
 ## Being polite to USAspending (rate limits)
 

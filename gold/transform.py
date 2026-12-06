@@ -1,10 +1,10 @@
 """Gold transformations: pure functions, silver DataFrames in -> gold DataFrame out (no I/O, no AWS).
 
 Conventions (see gold/README.md):
-- `category`: contract | grant | loan | benefit_payment | insurance | other.
+- Contracts only. `category` is always "contract" (kept so existing queries that filter on it still work).
 - Dollars = sum of federal_action_obligation (includes negative deobligations); `*_fy2026usd` columns
   are the same amounts in constant FY2026 dollars (CPI-U, fiscal-year average).
-- Keep and flag: nothing filtered, except company-level tables skip aggregate assistance records.
+- Keep and flag: nothing is filtered out.
 """
 from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
@@ -46,15 +46,6 @@ def cpi_fy(cpi_monthly: DataFrame) -> DataFrame:
             .select("fy", "cpi_avg", "months", "to_fy2026_factor"))
 
 
-def add_category(df: DataFrame, dataset: str) -> DataFrame:
-    if dataset == "contracts":
-        return df.withColumn("category", F.lit("contract"))
-    return df.withColumn("category",
-                         F.when(F.col("is_grant"), "grant").when(F.col("is_loan"), "loan")
-                         .when(F.col("is_benefit_payment"), "benefit_payment")
-                         .when(F.col("is_insurance"), "insurance").otherwise("other"))
-
-
 def add_real(df: DataFrame, cpi: DataFrame, amount_col="federal_action_obligation",
              out_col="obligation_fy2026usd") -> DataFrame:
     """Add a constant-dollar version of `amount_col`, using the row's fiscal year."""
@@ -64,19 +55,14 @@ def add_real(df: DataFrame, cpi: DataFrame, amount_col="federal_action_obligatio
             .drop("to_fy2026_factor"))
 
 
-def common_transactions(contracts: DataFrame, assistance: DataFrame, cpi: DataFrame) -> DataFrame:
-    """Contracts and assistance in one shape, for the summary tables."""
+def common_transactions(contracts: DataFrame, cpi: DataFrame) -> DataFrame:
+    """Contract transactions in the narrow shape the summary tables use."""
     cols = ["fy", "action_date", "awarding_agency_code", "awarding_agency_name", "category",
             "place_state_code", "recipient_key", "recipient_name", "award_key",
-            "federal_action_obligation", "is_base_award", "is_deobligation", "is_terminated",
-            "is_aggregate_record"]
-    c = (add_category(contracts, "contracts")
-         .withColumnRenamed("contract_award_unique_key", "award_key")
-         .withColumn("is_aggregate_record", F.lit(False)))
-    a = (add_category(assistance, "assistance")
-         .withColumnRenamed("assistance_award_unique_key", "award_key")
-         .withColumn("is_terminated", F.lit(False)))
-    return add_real(c.select(*cols).unionByName(a.select(*cols)), cpi)
+            "federal_action_obligation", "is_base_award", "is_deobligation", "is_terminated"]
+    c = (contracts.withColumn("category", F.lit("contract"))
+         .withColumnRenamed("contract_award_unique_key", "award_key"))
+    return add_real(c.select(*cols), cpi)
 
 
 def _money_aggs():
@@ -144,38 +130,6 @@ def contract_awards(contracts: DataFrame, cpi: DataFrame) -> DataFrame:
                         F.abs(F.col("final_value") - F.col("award_potential_value")) < 1))
 
 
-def assistance_awards(assistance: DataFrame, cpi: DataFrame) -> DataFrame:
-    """One row per assistance award across all fiscal years."""
-    df = add_real(add_category(assistance, "assistance"), cpi)
-    first_order = F.struct(F.when(F.col("is_base_award"), 0).otherwise(1), F.col("action_date"),
-                           F.col("assistance_transaction_unique_key"))
-    latest_order = F.struct(F.col("action_date"), F.col("last_modified_date"),
-                            F.col("assistance_transaction_unique_key"))
-
-    def first(c):
-        return F.min_by(F.col(c), first_order).alias(c)
-
-    def latest(c):
-        return F.max_by(F.col(c), latest_order).alias(c)
-
-    return df.groupBy("assistance_award_unique_key").agg(
-        first("award_id_fain"), first("awarding_agency_code"), first("awarding_agency_name"),
-        first("cfda_number"), first("cfda_title"), first("category"), first("assistance_type_code"),
-        F.max(F.col("is_aggregate_record")).alias("is_aggregate_record"),
-        latest("recipient_key"), latest("recipient_name"), first("business_types_description"),
-        first("place_state_code"),
-        F.min("action_date").alias("first_action_date"), F.max("action_date").alias("last_action_date"),
-        F.min("fy").alias("first_fy"), F.max("fy").alias("last_fy"),
-        F.count(F.lit(1)).alias("actions"),
-        F.min(F.when(F.col("is_base_award"), F.col("action_date"))).alias("new_award_date"),
-        F.sum("federal_action_obligation").alias("total_obligation"),
-        F.sum("obligation_fy2026usd").alias("total_obligation_fy2026usd"),
-        (-F.sum(F.when(F.col("is_deobligation"), F.col("federal_action_obligation")).otherwise(0)))
-        .alias("deobligated"),
-        F.sum("face_value_of_loan").alias("loan_face_value"),
-    )
-
-
 # ---------------------------------------------------------------- summaries
 def agency_fy(txn: DataFrame) -> DataFrame:
     return (txn.groupBy("awarding_agency_code", "fy", "category").agg(
@@ -208,13 +162,12 @@ def state_fy(txn: DataFrame, population: DataFrame) -> DataFrame:
 
 
 def recipient_fy(txn: DataFrame) -> DataFrame:
-    """Company x fiscal year. Aggregate assistance records (payments to individuals) are excluded."""
+    """Company x fiscal year."""
     latest = F.struct(F.col("action_date"), F.col("award_key"))
-    per = (txn.filter(~F.col("is_aggregate_record"))
-           .groupBy("recipient_key", "fy", "category").agg(
-               F.max_by(F.col("recipient_name"), latest).alias("recipient_name"), *_money_aggs(),
-               F.countDistinct("award_key").alias("awards"),
-               F.countDistinct("awarding_agency_code").alias("agencies")))
+    per = (txn.groupBy("recipient_key", "fy", "category").agg(
+        F.max_by(F.col("recipient_name"), latest).alias("recipient_name"), *_money_aggs(),
+        F.countDistinct("award_key").alias("awards"),
+        F.countDistinct("awarding_agency_code").alias("agencies")))
     w = Window.partitionBy("fy", "category")
     return per.withColumn("share_of_category", F.col("obligations") / F.sum("obligations").over(w))
 

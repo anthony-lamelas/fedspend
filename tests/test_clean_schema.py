@@ -11,20 +11,20 @@ def _header(fixtures_dir, dataset):
         return set(next(csv.reader(f)))
 
 
-@pytest.mark.parametrize("dataset", ["contracts", "assistance"])
+@pytest.mark.parametrize("dataset", ["contracts"])
 def test_every_kept_column_exists_in_the_real_usaspending_header(fixtures_dir, dataset):
     missing = sorted(set(schema.DATASETS[dataset]) - _header(fixtures_dir, dataset))
     assert not missing, f"schema.py keeps columns USAspending doesn't have: {missing}"
 
 
-@pytest.mark.parametrize("dataset", ["contracts", "assistance"])
+@pytest.mark.parametrize("dataset", ["contracts"])
 def test_output_column_names_are_unique_lowercase_and_athena_safe(dataset):
     names = [transform.output_name(c) for c in schema.DATASETS[dataset]]
     assert len(names) == len(set(names))
     assert all(n == n.lower() and "-" not in n for n in names)
 
 
-@pytest.mark.parametrize("dataset", ["contracts", "assistance"])
+@pytest.mark.parametrize("dataset", ["contracts"])
 def test_every_column_has_a_known_type(dataset):
     assert set(schema.DATASETS[dataset].values()) <= {"string", "money", "int", "date", "ts", "bool"}
 
@@ -63,4 +63,4 @@ def test_hive_ddl_partitions_by_fy_and_backticks_names():
 
 
 def test_raw_paths_point_at_fiscal_year_folders():
-    assert glue_silver.raw_paths("s3://b", "assistance", [2024]) == ["s3://b/raw/csv/assistance/fy=2024/"]
+    assert glue_silver.raw_paths("s3://b", "contracts", [2024]) == ["s3://b/raw/csv/contracts/fy=2024/"]

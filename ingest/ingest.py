@@ -16,7 +16,7 @@ Runs on Amazon Linux 2023 (Python 3.9+, standard library only). Needs on PATH:
 curl, unzip, pigz, aws (AWS CLI v2), bash.
 
 Example:
-  python3 ingest.py --bucket fedspend --types contracts,assistance --years 2007-2026
+  python3 ingest.py --bucket fedspend --types contracts --years 2007-2026
 """
 import argparse
 import datetime as dt
@@ -281,7 +281,7 @@ def parse_years(spec):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--bucket", required=True)
-    p.add_argument("--types", default="contracts,assistance")
+    p.add_argument("--types", default="contracts")
     p.add_argument("--years", default="2007-2026", help="e.g. 2024 or 2007-2026 or 2019,2020")
     p.add_argument("--workdir", default="/data/ingest")
     p.add_argument("--concurrency", type=int, default=2, help="zips processed at once (downloads in flight)")

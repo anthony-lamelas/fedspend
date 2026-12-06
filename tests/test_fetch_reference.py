@@ -1,5 +1,4 @@
 """Unit tests for ingest/fetch_reference.py tidy builders, using tiny fixture files (no network)."""
-import pandas as pd
 import pytest
 
 import fetch_reference as fr
@@ -88,20 +87,3 @@ def test_excel_engine_is_chosen_from_file_bytes_not_name():
     assert fr._excel_engine(b"\xd0\xcf\x11\xe0rest") == "xlrd"
     with pytest.raises(RuntimeError, match="unrecognized spreadsheet"):
         fr._excel_engine(b"<html>not a spreadsheet")
-
-
-# ---------------------------------------------------------------- Assistance Listings
-def test_assistance_listings_renames_and_keeps_needed_columns(fixtures_dir):
-    df = fr.tidy_assistance_listings(_raw(fixtures_dir, {
-        "AssistanceListings_DataGov_PUBLIC_CURRENT.csv": "AssistanceListings_DataGov_PUBLIC_CURRENT.csv"}))
-    assert list(df.columns) == ["program_number", "program_title", "popular_name", "federal_agency",
-                                "types_of_assistance"]
-    snap = df.set_index("program_number").loc["10.551"]
-    assert snap["program_title"] == "Supplemental Nutrition Assistance Program"
-    assert snap["federal_agency"] == "Food and Nutrition Service, Department of Agriculture"  # quoted comma
-
-
-def test_assistance_listings_fails_loudly_when_source_columns_change():
-    renamed = pd.DataFrame({"Title": ["x"], "Program Number": ["1.000"]}).to_csv(index=False).encode()
-    with pytest.raises(RuntimeError, match="columns changed"):
-        fr.tidy_assistance_listings({"AssistanceListings_DataGov_PUBLIC_CURRENT.csv": renamed})

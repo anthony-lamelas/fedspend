@@ -1,6 +1,6 @@
 # fedspend
 
-Final project for **CS-GY 6513 Big Data (NYU, Fall 2026)**: a big-data pipeline and analysis of U.S. federal spending using USAspending.gov contract and assistance (grant) transactions, FY2007–FY2026.
+Final project for **CS-GY 6513 Big Data (NYU, Fall 2026)**: a big-data pipeline and analysis of U.S. federal spending using USAspending.gov federal contract transactions, FY2007–FY2026.
 
 > **Status:** setting up. The research question is being finalized; current findings and candidate framings are in [`docs/meeting-brief.html`](docs/meeting-brief.html). Presentation: Wed 9 Dec 2026, 7:15 PM.
 
@@ -12,7 +12,7 @@ A lakehouse on AWS (region **us-east-2**), staying within the AWS Free plan:
 USAspending Award Data Archive
         │  ingest/  (temporary EC2 machine streams files into S3)
         ▼
-S3  raw/       bronze: original zips + unzipped CSV.gz, never edited
+S3  raw/       bronze: unzipped CSV.gz exactly as published, never edited
         │  clean/   (Spark on AWS Glue)
         ▼
 S3  silver/    cleaned transactions, Parquet partitioned by fiscal year
@@ -50,7 +50,7 @@ Glue Data Catalog + Athena (SQL)  →  notebooks/ charts  →  report and slides
 
 ## Data
 
-- **Source:** [USAspending.gov Award Data Archive](https://www.usaspending.gov/download_center/award_data_archive): one zip per fiscal year per award type (contracts, assistance), about 280 columns.
+- **Source:** [USAspending.gov Award Data Archive](https://www.usaspending.gov/download_center/award_data_archive): one zip per fiscal year of contract transactions, 297 columns. (Assistance, i.e. grants and loans, was pulled at first and later dropped: the project covers contracts only.)
 - **Unit:** each row is one *transaction*: an original award or a modification to it. Sum `federal_action_obligation` for dollars; count distinct `*_award_unique_key` for awards.
 - **Data files are never committed to git.** They live in S3 (see `.gitignore`).
 
