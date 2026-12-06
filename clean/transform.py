@@ -11,7 +11,7 @@ from clean import codes, schema
 
 RAW_CSV_OPTIONS = {
     "header": "true",
-    "multiLine": "true",       # assistance has line breaks inside quoted fields
+    "multiLine": "true",       # some records have line breaks inside quoted fields
     "escape": '"',             # quotes inside fields are doubled ("")
     "inferSchema": "false",    # read everything as text; types are applied explicitly below
     "mode": "PERMISSIVE",
@@ -109,30 +109,6 @@ def add_contract_flags(df: DataFrame) -> DataFrame:
                                    == codes.SMALL_BUSINESS_SIZE_CODE, F.lit(False))))
 
 
-def _fips_to_state(col):
-    mapping = F.create_map(*[F.lit(x) for kv in codes.ALL_FIPS_TO_USPS.items() for x in kv])
-    return mapping[F.lpad(col, 2, "0")]
-
-
-def add_assistance_flags(df: DataFrame) -> DataFrame:
-    def in_codes(col_name, values):
-        return F.coalesce(F.col(col_name).isin(values), F.lit(False))
-
-    indicator = F.upper(F.col("correction_delete_indicator_code"))
-    return (df
-            .withColumn("place_state_code",
-                        _fips_to_state(F.col("prime_award_transaction_place_of_performance_state_fips_code")))
-            .withColumn("is_base_award",
-                        F.coalesce(F.upper(F.col("action_type_description")).contains("NEW"), F.lit(False)))
-            .withColumn("is_grant", in_codes("assistance_type_code", codes.GRANT_TYPES))
-            .withColumn("is_loan", in_codes("assistance_type_code", codes.LOAN_TYPES))
-            .withColumn("is_insurance", in_codes("assistance_type_code", codes.INSURANCE_TYPES))
-            .withColumn("is_benefit_payment", in_codes("assistance_type_code", codes.BENEFIT_PAYMENT_TYPES))
-            .withColumn("is_aggregate_record", in_codes("record_type_code", codes.AGGREGATE_RECORD_TYPES))
-            .withColumn("is_correction", F.coalesce(indicator == "C", F.lit(False)))
-            .withColumn("is_deletion", F.coalesce(indicator == "D", F.lit(False))))
-
-
 SOURCE_ROWS_COL = "_source_rows"  # internal: raw copies collapsed into each kept row; dropped before writing
 
 
@@ -154,11 +130,11 @@ def dedupe_transactions(df: DataFrame, dataset: str) -> DataFrame:
 
 
 def build_silver(raw: DataFrame, dataset: str) -> DataFrame:
-    """Raw string DataFrame (with `fy`) -> silver DataFrame for `dataset` ('contracts' or 'assistance')."""
+    """Raw string DataFrame (with `fy`) -> silver DataFrame for `dataset` ('contracts')."""
     df = select_and_cast(raw, dataset)
     df = add_recipient_key(df)
     df = add_common_flags(df)
-    df = add_contract_flags(df) if dataset == "contracts" else add_assistance_flags(df)
+    df = add_contract_flags(df)
     return dedupe_transactions(df, dataset)
 
 
@@ -168,15 +144,12 @@ REFERENCE_TYPES = {
     "state_population": {"state_fips": "string", "state_code": "string", "state_name": "string",
                          "year": "int", "population": "bigint", "source_vintage": "string"},
     "naics_codes": {"naics_version": "int", "code": "string", "title": "string", "level": "int"},
-    "assistance_listings": {"program_number": "string", "program_title": "string", "popular_name": "string",
-                            "federal_agency": "string", "types_of_assistance": "string"},
 }
 # reference table name -> source path under s3://<bucket>/reference/
 REFERENCE_SOURCES = {
     "cpi_monthly": "cpi/cpi_monthly.csv",
     "state_population": "population/state_population.csv",
     "naics_codes": "naics/naics_codes.csv",
-    "assistance_listings": "assistance_listings/assistance_listings.csv",
 }
 
 

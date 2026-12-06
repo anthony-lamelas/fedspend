@@ -24,16 +24,6 @@ CONTRACT_SCHEMA = ", ".join([
     "federal_action_obligation decimal(23,2)", "action_type string", "is_deobligation boolean",
     "is_terminated boolean"])
 
-ASSISTANCE_SCHEMA = ", ".join([
-    "assistance_transaction_unique_key string", "assistance_award_unique_key string", "award_id_fain string",
-    "awarding_agency_code string", "awarding_agency_name string", "cfda_number string", "cfda_title string",
-    "assistance_type_code string", "is_grant boolean", "is_loan boolean", "is_benefit_payment boolean",
-    "is_insurance boolean", "is_aggregate_record boolean", "recipient_key string", "recipient_name string",
-    "business_types_description string", "place_state_code string", "action_date date",
-    "last_modified_date timestamp", "fy int", "is_base_award boolean",
-    "federal_action_obligation decimal(23,2)",
-    "is_deobligation boolean", "face_value_of_loan decimal(23,2)"])
-
 CONTRACT_DEFAULTS = dict(
     award_id_piid="PIID", parent_award_id_piid=None, awarding_agency_code="097",
     awarding_agency_name="Department of Defense", awarding_sub_agency_name="Army", recipient_parent_name=None,
@@ -107,36 +97,8 @@ def contracts(spark):
 
 
 @pytest.fixture(scope="module")
-def assistance(spark):
-    def row(key, award, date, fy, obligation, **kw):
-        base = dict(award_id_fain="FAIN", awarding_agency_code="012",
-                    awarding_agency_name="Department of Agriculture", cfda_number="10.001",
-                    cfda_title="PROGRAM",
-                    assistance_type_code="04", is_grant=False, is_loan=False, is_benefit_payment=False,
-                    is_insurance=False, is_aggregate_record=False, recipient_key="R1",
-                    recipient_name="STATE UNIVERSITY", business_types_description="HIGHER ED",
-                    place_state_code="CA", is_base_award=False, is_deobligation=False,
-                    face_value_of_loan=None)
-        return {**base, **kw, "assistance_transaction_unique_key": key, "assistance_award_unique_key": award,
-                "action_date": date, "fy": fy, "federal_action_obligation": D(obligation),
-                "last_modified_date": dt.datetime.combine(date, dt.time())}
-
-    rows = [
-        row("G1", "GA1", dt.date(2024, 1, 5), 2024, "100.00", is_grant=True, is_base_award=True),
-        row("G2", "GA1", dt.date(2025, 2, 5), 2025, "50.00", is_grant=True),
-        row("G3", "GA3", dt.date(2024, 3, 1), 2024, "1000.00", assistance_type_code="10",
-            is_benefit_payment=True, is_aggregate_record=True, recipient_key="MULTIPLE RECIPIENTS",
-            recipient_name="MULTIPLE RECIPIENTS", place_state_code="VA"),
-        row("G4", "GA4", dt.date(2024, 4, 1), 2024, "0.00", assistance_type_code="08", is_loan=True,
-            is_base_award=True, face_value_of_loan=D("50000.00"), recipient_key="R4",
-            recipient_name="FARM CO"),
-    ]
-    return spark.createDataFrame(_rows(ASSISTANCE_SCHEMA, rows), ASSISTANCE_SCHEMA)
-
-
-@pytest.fixture(scope="module")
-def txn(contracts, assistance, cpi):
-    return transform.common_transactions(contracts, assistance, cpi).cache()
+def txn(contracts, cpi):
+    return transform.common_transactions(contracts, cpi).cache()
 
 
 # ---------------------------------------------------------------- inflation
@@ -199,17 +161,6 @@ def test_award_whose_base_predates_the_data_is_flagged(awards):
     assert b["value_consistent"] is False
 
 
-# ---------------------------------------------------------------- assistance award rollup
-def test_assistance_award_rollup(assistance, cpi):
-    awards = {r["assistance_award_unique_key"]: r
-              for r in transform.assistance_awards(assistance, cpi).collect()}
-    g1 = awards["GA1"]
-    assert (g1["category"], g1["actions"], g1["total_obligation"]) == ("grant", 2, D("150.00"))
-    assert g1["new_award_date"] == dt.date(2024, 1, 5) and (g1["first_fy"], g1["last_fy"]) == (2024, 2025)
-    assert awards["GA4"]["category"] == "loan" and awards["GA4"]["loan_face_value"] == D("50000.00")
-    assert awards["GA3"]["category"] == "benefit_payment" and awards["GA3"]["is_aggregate_record"] is True
-
-
 # ---------------------------------------------------------------- summaries
 def test_agency_fy_totals_add_up_to_the_input(txn):
     got = {(r["awarding_agency_code"], r["fy"], r["category"]): r for r in transform.agency_fy(txn).collect()}
@@ -236,15 +187,22 @@ def test_state_fy_per_person_uses_latest_population_for_fy2026(spark, txn):
     assert ca26["fy2026usd_per_person"] == pytest.approx(300 / 2000)
 
 
-def test_recipient_fy_excludes_aggregate_records_and_shares_sum_to_one(txn):
+def test_recipient_fy_shares_sum_to_one_within_each_year(txn):
     rows = transform.recipient_fy(txn).collect()
-    assert "MULTIPLE RECIPIENTS" not in {r["recipient_key"] for r in rows}
+    assert {r["category"] for r in rows} == {"contract"}
     by_group = {}
     for r in rows:
         by_group.setdefault((r["fy"], r["category"]), []).append(r["share_of_category"])
-    # a category whose yearly total is $0 (the FY2024 loan) has no meaningful share: null, not a crash
-    assert by_group.pop((2024, "loan")) == [None]
     assert all(sum(s) == pytest.approx(1.0) for s in by_group.values())
+    p1 = {r["fy"]: r for r in rows if r["recipient_key"] == "P1"}
+    assert p1[2024]["awards"] == 1 and p1[2024]["obligations"] == D("1800.00")
+
+
+def test_common_transactions_is_contracts_only_with_real_dollars(txn, contracts):
+    assert txn.count() == contracts.count()
+    assert {r["category"] for r in txn.select("category").distinct().collect()} == {"contract"}
+    e1 = txn.filter(F.col("award_key") == "CONT_AWD_E").first()
+    assert e1["obligation_fy2026usd"] == pytest.approx(300.0)  # FY2026 dollars are already FY2026
 
 
 def test_industry_fy_hhi_vendors_and_edition_title(spark, contracts, cpi):

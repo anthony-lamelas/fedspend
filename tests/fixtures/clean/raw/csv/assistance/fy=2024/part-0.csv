@@ -1,6 +1,0 @@
-assistance_transaction_unique_key,assistance_award_unique_key,federal_action_obligation,face_value_of_loan,action_date,action_date_fiscal_year,last_modified_date,assistance_type_code,record_type_code,correction_delete_indicator_code,action_type_description,prime_award_transaction_place_of_performance_state_fips_code,recipient_uei,recipient_name,transaction_description
-G1,GA1,500000.00,,2024-06-30,2024,2024-07-01 00:00:00+00,04,2,,NEW,6,UG1,STATE UNIVERSITY,"Research on soil
-health, phase ""two"""
-G2,GA2,1234.56,,2024-06-30,2024,2024-07-01 00:00:00+00,10,1,,NEW,51,,MULTIPLE RECIPIENTS,RETIREMENT BENEFITS
-G3,GA3,0.00,50000.00,2024-02-01,2024,2024-02-01 00:00:00+00,08,2,C,CONTINUATION,72,UG3,SMALL FARM CO,GUARANTEED LOAN
-G4,GA4,-100.00,,2024-03-01,2024,2024-03-01 00:00:00+00,09,2,D,REVISION,66,UG4,ISLAND INSURER,CROP INSURANCE

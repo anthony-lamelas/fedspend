@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-TYPES = ["contracts", "assistance"]
+TYPES = ["contracts"]
 
 
 def _header(fixtures_dir, award_type):

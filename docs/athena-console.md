@@ -25,7 +25,7 @@ In the left panel set **Data source** to `AwsDataCatalog`, then pick a **Databas
 | Database | What's in it | Use it for |
 |---|---|---|
 | `fedspend_gold` | Business-ready Iceberg tables: award rollups, agency/state/recipient/industry summaries, CPI | Analysis and charts (start here) |
-| `fedspend_silver` | Cleaned, typed transactions (one row per contract or assistance action) | Only when gold lacks a column |
+| `fedspend_silver` | Cleaned, typed transactions (one row per contract action) | Only when gold lacks a column |
 
 Expand a table to see its columns. Definitions of every gold table are in [`gold/README.md`](../gold/README.md).
 **Preview table** (the ⋮ menu) is fine on small summary tables; on the big tables write a filtered query
@@ -92,10 +92,10 @@ Numbers that go into the report should be pinned this way, with the snapshot tim
 ## 4. Habits that keep queries cheap and fast
 
 - Read the **Data scanned** figure under each result; that is what you pay for.
-- **Filter on the partition column** (`fy`, or `first_fy` on `contract_awards` / `assistance_awards`) and
+- **Filter on the partition column** (`fy`, or `first_fy` on `contract_awards`) and
   **select only the columns you need**. Athena then skips the other files and columns (the Parquet and
   partitioning payoff).
-- Never `SELECT *` on the award tables or on silver `contracts` / `assistance`.
+- Never `SELECT *` on the award tables or on silver `contracts`.
 - A query that hits the 10 GB cap stops with a bytes-scanned-limit error. Add a filter; don't raise the cap.
 - **Save** queries you reuse (they appear under **Saved queries**) and use **Download results** (CSV) to
   pull a result into a spreadsheet. Charts for the report should come from code in `notebooks/` so they

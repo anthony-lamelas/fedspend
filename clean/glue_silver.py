@@ -2,8 +2,8 @@
 
 Arguments (Glue passes them as --name value):
   --bucket   S3 bucket (default fedspend)
-  --dataset  contracts | assistance | reference
-  --years    all (default) or e.g. 2024 or 2023,2024   (contracts/assistance only)
+  --dataset  contracts | reference
+  --years    all (default) or e.g. 2024 or 2023,2024   (contracts only)
 
 Reads s3://<bucket>/raw/csv/<dataset>/fy=YYYY/*.csv.gz once, builds silver with clean.transform,
 caches it, writes Parquet (Zstd) to s3://<bucket>/silver/<dataset>/fy=YYYY/, registers the table in
@@ -66,7 +66,7 @@ def read_raw(spark: SparkSession, bucket_uri: str, dataset: str, years: list) ->
 
 
 def read_reference_csv(spark: SparkSession, path: str) -> DataFrame:
-    """Reference CSVs need multiLine too: Assistance Listings descriptions contain line breaks."""
+    """Reference CSVs use the same reader options as the raw CSVs."""
     return spark.read.options(**transform.RAW_CSV_OPTIONS).csv(path)
 
 
@@ -115,8 +115,7 @@ def run_transactions(spark, bucket: str, dataset: str, years: list, run_id: str)
         .partitionBy("fy").parquet(location))
     register_table(spark, dataset, out, location, partition_col="fy")
 
-    expected = (expected_rows_from_manifests(load_manifests(bucket, dataset), years)
-                if dataset == "contracts" else None)
+    expected = expected_rows_from_manifests(load_manifests(bucket, dataset), years)
     report = quality.build_report(out, dataset, rows_read_by_fy, years, expected)
     report.update({"run_id": run_id, "years": years, "location": location})
     put_json(bucket, f"_quality/silver_{dataset}/{run_id}.json", report)

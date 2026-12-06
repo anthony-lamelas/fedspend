@@ -42,16 +42,16 @@ Keep fixtures tiny (tens of rows). Name tests after behavior, e.g. `test_dedupes
 - Spark tests are marked `@pytest.mark.spark` and need Java 8/11/17. They skip locally on newer Java and always run in CI (Java 17).
 
 ### Raw data facts (from the ingest run)
-- **Assistance CSVs contain line breaks inside quoted text fields** (about 4% of records, mostly descriptions). Read them with `spark.read.option("multiLine", True).option("escape", '"')`; a plain line-based read silently splits those records into broken rows. Contracts CSVs have a few too (older years, e.g. 4 records in FY2007 with a line break in the country-name field), so always read both the same way. Add a `clean/` test fixture with a quoted multi-line description.
+- **Scope is contracts only.** Assistance (grants, loans, direct payments) was dropped in December 2026, along with its raw, silver and gold data.
+- **Some contracts CSV records contain line breaks inside quoted text fields** (older years, e.g. 4 records in FY2007 with a line break in the country-name field). Read them with `spark.read.option("multiLine", True).option("escape", '"')`; a plain line-based read silently splits those records into broken rows. The `clean/` fixture has a quoted multi-line description that tests this.
 - Manifest `lines` in `_ingest/manifest/*.json` counts line breaks, **not records**. Every archive CSV holds exactly 1,000,000 records except the last per year; take true row counts from Spark.
-- Contracts files have 297 columns and assistance 116, the same across FY2007–2026. Required columns are in `tests/fixtures/schema/required_columns.json`.
-- Assistance has no place-of-performance state *code*, but it does have the state FIPS number and name; silver derives `place_state_code` from the FIPS number.
-- Contracts carry company IDs for every year (`recipient_uei` 100%, `recipient_parent_uei` 97–100%, even FY2007). Most assistance rows are aggregate records (payments to individuals) with no company ID.
+- Contracts files have 297 columns, the same across FY2007–2026. Required columns are in `tests/fixtures/schema/required_columns.json`.
+- Contracts carry company IDs for every year (`recipient_uei` 100%, `recipient_parent_uei` 97–100%, even FY2007).
 
 ### Querying (Athena)
 Console walkthrough and starter queries: `docs/athena-console.md`.
 - Use **`fedspend_gold`** for analysis and charts; go to `fedspend_silver` only when gold lacks a column. Never query raw CSVs.
-- Always **filter on the partition column** (`fy`, or `first_fy` for award tables) and **select only the needed columns**. Never `SELECT *` on contracts, assistance or the award tables.
+- Always **filter on the partition column** (`fy`, or `first_fy` for award tables) and **select only the needed columns**. Never `SELECT *` on contracts or the award tables.
 - The `primary` workgroup caps each query at 10 GB scanned (about $0.05). A query that hits the cap needs a better filter, not a higher cap.
 - Report numbers should be pinned with Iceberg time travel (`FOR TIMESTAMP AS OF ...`) and the snapshot time noted in the report.
 - Constant dollars are FY2026 dollars (`*_fy2026usd`). FY2026 CPI averages 11 months, because October 2025 was never published.

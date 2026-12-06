@@ -2,8 +2,8 @@
 
 Arguments:
   --bucket  S3 bucket (default fedspend)
-  --tables  all (default) or a comma list of: cpi_fy, contract_awards, assistance_awards,
-            agency_fy, agency_month, state_fy, recipient_fy, industry_fy
+  --tables  all (default) or a comma list of: cpi_fy, contract_awards, agency_fy, agency_month,
+            state_fy, recipient_fy, industry_fy
 
 Reads silver Parquet from s3://<bucket>/silver/, writes each table with
 writeTo(...).createOrReplace() (a new Iceberg snapshot per run, so older versions stay queryable),
@@ -25,9 +25,9 @@ from gold import quality, transform
 
 CATALOG = "glue_catalog"
 DATABASE = "fedspend_gold"
-ALL_TABLES = ["cpi_fy", "contract_awards", "assistance_awards", "agency_fy", "agency_month", "state_fy",
-              "recipient_fy", "industry_fy"]
-PARTITION_BY = {"contract_awards": "first_fy", "assistance_awards": "first_fy", "recipient_fy": "fy"}
+ALL_TABLES = ["cpi_fy", "contract_awards", "agency_fy", "agency_month", "state_fy", "recipient_fy",
+              "industry_fy"]
+PARTITION_BY = {"contract_awards": "first_fy", "recipient_fy": "fy"}
 SUMMARIES = {"agency_fy", "agency_month", "state_fy", "recipient_fy"}
 
 
@@ -74,19 +74,17 @@ def put_json(bucket: str, key: str, obj: dict):
 def run(spark: SparkSession, bucket: str, tables: list, run_id: str) -> dict:
     silver = f"s3://{bucket}/silver"
     contracts = spark.read.parquet(f"{silver}/contracts/")
-    assistance = spark.read.parquet(f"{silver}/assistance/")
     cpi = transform.cpi_fy(spark.read.parquet(f"{silver}/reference/cpi_monthly/")).cache()
     population = spark.read.parquet(f"{silver}/reference/state_population/")
     naics = spark.read.parquet(f"{silver}/reference/naics_codes/")
 
     txn = None
     if SUMMARIES & set(tables):
-        txn = transform.common_transactions(contracts, assistance, cpi).persist(StorageLevel.MEMORY_AND_DISK)
+        txn = transform.common_transactions(contracts, cpi).persist(StorageLevel.MEMORY_AND_DISK)
 
     builders = {
         "cpi_fy": lambda: cpi,
         "contract_awards": lambda: transform.contract_awards(contracts, cpi),
-        "assistance_awards": lambda: transform.assistance_awards(assistance, cpi),
         "agency_fy": lambda: transform.agency_fy(txn),
         "agency_month": lambda: transform.agency_month(txn),
         "state_fy": lambda: transform.state_fy(txn, population),
@@ -102,10 +100,6 @@ def run(spark: SparkSession, bucket: str, tables: list, run_id: str) -> dict:
             checks += quality.check_cpi(written)
         elif table == "contract_awards":
             checks += quality.check_award_rollup(table, written, contracts, "contract_award_unique_key")
-        elif table == "assistance_awards":
-            checks += quality.check_award_rollup(table, written, assistance, "assistance_award_unique_key")
-        elif table == "recipient_fy":
-            checks += quality.check_summary(table, written, txn.filter(~F.col("is_aggregate_record")))
         elif table == "industry_fy":
             checks.append(quality.compare(
                 "industry_fy: obligations reconcile with silver contracts by fy",

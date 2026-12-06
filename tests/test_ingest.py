@@ -163,8 +163,8 @@ def test_ingest_one_reports_unpublished_year_without_writing_manifest(monkeypatc
     monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
     monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: writes.append(key))
     monkeypatch.setattr(ingest, "list_full_file", lambda t, fy: None)
-    result = ingest.ingest_one("assistance", 2001, _args())
-    assert result == {"type": "assistance", "fy": 2001, "status": "not_published"}
+    result = ingest.ingest_one("contracts", 2001, _args())
+    assert result == {"type": "contracts", "fy": 2001, "status": "not_published"}
     assert writes == []
 
 
@@ -190,10 +190,10 @@ def test_ingest_one_records_listing_api_failure_instead_of_crashing_the_run(monk
     monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: writes.append(dict(obj)))
 
     def api_down(t, fy):
-        raise RuntimeError("listing API failed for assistance FY2017 after retries: RemoteDisconnected")
+        raise RuntimeError("listing API failed for contracts FY2017 after retries: RemoteDisconnected")
 
     monkeypatch.setattr(ingest, "list_full_file", api_down)
-    result = ingest.ingest_one("assistance", 2017, _args())
+    result = ingest.ingest_one("contracts", 2017, _args())
     assert result["status"] == "failed" and "listing API failed" in result["error"]
     assert writes and writes[-1]["status"] == "failed"  # visible in the manifest, so a rerun picks it up
 
@@ -234,7 +234,7 @@ def test_two_failed_years_open_the_breaker(monkeypatch, breaker, sleeps):
         raise RuntimeError("listing API failed after retries")
 
     monkeypatch.setattr(ingest, "list_full_file", api_down)
-    statuses = [ingest.ingest_one("assistance", fy, _args())["status"] for fy in (2016, 2017, 2018)]
+    statuses = [ingest.ingest_one("contracts", fy, _args())["status"] for fy in (2016, 2017, 2018)]
     assert statuses == ["failed", "failed", "skipped"]
 
 

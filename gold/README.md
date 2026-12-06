@@ -6,10 +6,10 @@ These are the **core** tables every framing needs. Framing-specific tables and M
 
 ## Conventions
 
-- **`category`:** `contract` for contracts. For assistance: `grant`, `loan`, `benefit_payment` (Social Security, Medicare and other direct payments), `insurance`, or `other`.
+- **Contracts only.** Assistance (grants, loans, direct payments) is out of scope. `category` is always `contract`; it stays so existing queries that filter on it keep working.
 - **Dollars:** the sum of `federal_action_obligation`, so negative deobligations are included, as USAspending reports it. `deobligated` shows the money pulled back, as a positive number.
 - **Constant dollars:** `*_fy2026usd` columns are in **FY2026 dollars**, using CPI-U (all items, seasonally adjusted) averaged over each fiscal year (October–September). FY2026 averages 11 months because BLS never published October 2025 CPI during the government shutdown.
-- **Nothing is filtered out** except in `recipient_fy`, which skips aggregate assistance records (payments to individuals that have no company).
+- **Nothing is filtered out.**
 - **Fiscal year:** October–December belong to the next year (October 2023 is FY2024). `fiscal_month`: October = 1 … September = 12.
 
 ## Tables
@@ -18,7 +18,6 @@ These are the **core** tables every framing needs. Framing-specific tables and M
 |---|---|---|
 | `cpi_fy` | fiscal year | `cpi_avg`, `months`, `to_fy2026_factor` |
 | `contract_awards` | contract award, all years combined | starting and final value, growth ratio, base, option, funding-only and **scope-change** obligations, deobligated, ever terminated and first termination date, base-award competition and bids, `base_in_data` (false if the award began before FY2007), `is_idv_vehicle` (umbrella contract), `value_consistent` |
-| `assistance_awards` | assistance award | program (CFDA), category, aggregate flag, recipient type, new-award date, totals, loan face value |
 | `agency_fy` | agency × fiscal year × category | obligations (nominal and FY2026 dollars), transactions, new awards, deobligated, terminated awards |
 | `agency_month` | agency × month × category | `fiscal_month`, obligations, terminations, **`last_week_obligations`** (September 24–30) |
 | `state_fy` | place-of-performance state × fiscal year × category | obligations, population, **`fy2026usd_per_person`** (FY2026 uses 2025 population) |
@@ -33,7 +32,7 @@ These are the **core** tables every framing needs. Framing-specific tables and M
 
 ## Querying in Athena
 
-- **Filter by year:** large tables are partitioned (`contract_awards` and `assistance_awards` by `first_fy`; `recipient_fy` by `fy`), so filtering on those columns skips data.
+- **Filter by year:** large tables are partitioned (`contract_awards` by `first_fy`; `recipient_fy` by `fy`), so filtering on those columns skips data.
 - **Select only the columns you need.**
 - **Scan limit:** each query is capped at 10 GB scanned (about $0.05).
 
