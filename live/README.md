@@ -82,7 +82,7 @@ aws glue create-job --name fedspend-live-silver --role fedspend-glue-live --glue
 aws glue create-job --name fedspend-live-gold --role fedspend-glue-live --glue-version 5.0 \
   --worker-type G.1X --number-of-workers 10 --timeout 60 --max-retries 0 \
   --command Name=glueetl,PythonVersion=3,ScriptLocation=s3://fedspend/scripts/live/glue_gold_live.py \
-  --default-arguments '{"--bucket":"fedspend","--tables":"all","--extra-py-files":"s3://fedspend/scripts/live/live.zip","--datalake-formats":"iceberg","--conf":"spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions","--enable-glue-datacatalog":"true","--TempDir":"s3://fedspend/glue-temp/"}'
+  --default-arguments '{"--bucket":"fedspend","--tables":"all","--extra-py-files":"s3://fedspend/scripts/live/live.zip","--datalake-formats":"iceberg","--conf":"spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions","--enable-glue-datacatalog":"true","--enable-auto-scaling":"true","--TempDir":"s3://fedspend/glue-temp/"}'
 
 # the first run catches up from 7 days before the archive date in one window
 aws glue start-job-run --job-name fedspend-live-fetch --arguments '{"--max-days":"45"}'
