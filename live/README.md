@@ -16,6 +16,9 @@ S3  silver/contracts_updates/load_date=YYYY-MM-DD/   Parquet → Athena fedspend
         │  3. fedspend-live-gold    (Glue Spark, live/glue_gold_live.py: the gold job on base + updates)
         ▼
 S3  gold/   new Iceberg snapshot per run (the last 36 hours are kept: compare tonight with last night)
+        │  4. fedspend-ml-score     (Glue Spark, ml/glue_ml.py --mode score: risk scores for newly signed contracts)
+        ▼
+S3  gold/contract_risk_scores   (see ml/README.md)
 ```
 
 ## How it works
@@ -94,6 +97,7 @@ aws glue create-trigger --workflow-name fedspend-live --name fedspend-live-silve
 aws glue create-trigger --workflow-name fedspend-live --name fedspend-live-gold-after-silver --type CONDITIONAL \
   --predicate '{"Conditions":[{"LogicalOperator":"EQUALS","JobName":"fedspend-live-silver","State":"SUCCEEDED"}]}' \
   --actions JobName=fedspend-live-gold --start-on-creation
+aws glue create-trigger --workflow-name fedspend-live --name fedspend-ml-score-after-gold --type CONDITIONAL   --predicate '{"Conditions":[{"LogicalOperator":"EQUALS","JobName":"fedspend-live-gold","State":"SUCCEEDED"}]}'   --actions JobName=fedspend-ml-score --start-on-creation
 ```
 
 Pause it: `aws glue stop-trigger --name fedspend-live-nightly`.
