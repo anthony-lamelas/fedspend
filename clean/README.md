@@ -36,7 +36,7 @@ Detailed yes/no business flags (~90), procurement-rule fields (~45), addresses/p
 
 ## Running
 
-Glue job `fedspend-silver` (Glue 5.0, 10 × G.1X workers):
+Glue job `fedspend-silver` (Glue 5.0, up to 10 × G.1X workers with auto scaling: Glue releases idle workers, and you pay only for the ones in use. `fedspend-gold`, `fedspend-ml` and `fedspend-live-gold` use the same setting):
 
 ```bash
 aws glue start-job-run --job-name fedspend-silver --arguments '{"--dataset":"contracts","--years":"2024"}'
