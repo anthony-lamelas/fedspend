@@ -10,7 +10,7 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 
 BASE_FY = 2026
-FIRST_FY, LAST_FY = 2007, 2026
+FIRST_FY, LAST_FY = 2007, 2026  # LAST_FY = last fiscal year the archive covers in full (required by checks)
 
 # Contract action types (silver `action_type`, uppercased) grouped for award rollups.
 OPTION_ACTIONS = ["EXERCISE AN OPTION"]
@@ -36,9 +36,13 @@ def naics_edition_for_fy(fy_col):
 
 
 def cpi_fy(cpi_monthly: DataFrame) -> DataFrame:
-    """Fiscal-year average CPI and the factor that converts that year's dollars to FY2026 dollars."""
+    """Fiscal-year average CPI and the factor that converts that year's dollars to FY2026 dollars.
+
+    Runs through the newest month with CPI, so the year in progress (FY2027 from October 2026) gets a
+    factor from the months published so far; it firms up as BLS publishes each month.
+    """
     by_fy = (cpi_monthly.withColumn("fy", fiscal_year(F.col("date")))
-             .filter(F.col("fy").between(FIRST_FY, LAST_FY))
+             .filter(F.col("fy") >= FIRST_FY)
              .groupBy("fy").agg(F.avg("cpi").alias("cpi_avg"), F.count(F.lit(1)).alias("months")))
     base = by_fy.filter(F.col("fy") == BASE_FY).select(F.col("cpi_avg").alias("base_cpi"))
     return (by_fy.crossJoin(base)

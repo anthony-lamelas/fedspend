@@ -15,7 +15,7 @@ S3  raw/changes/contracts/load_date=YYYY-MM-DD/*.csv.gz      + _live/manifest/, 
 S3  silver/contracts_updates/load_date=YYYY-MM-DD/   Parquet → Athena fedspend_silver.contracts_updates
         │  3. fedspend-live-gold    (Glue Spark, live/glue_gold_live.py: the gold job on base + updates)
         ▼
-S3  gold/   new Iceberg snapshot per run (time travel: compare any two nights)
+S3  gold/   new Iceberg snapshot per run (the last 36 hours are kept: compare tonight with last night)
 ```
 
 ## How it works
@@ -109,15 +109,15 @@ FROM fedspend_silver.contracts_updates
 WHERE load_date >= '2026-12-01' AND is_terminated
 GROUP BY 1, 2 ORDER BY 1 DESC, 3 DESC;
 
--- How a gold table changed between two nights (Iceberg time travel)
-SELECT fy, sum(obligations) FROM fedspend_gold.agency_fy FOR TIMESTAMP AS OF TIMESTAMP '2026-12-07 00:00:00 UTC'
+-- How a gold table changed since last night (Iceberg time travel; versions older than 36 hours are deleted)
+SELECT fy, sum(obligations) FROM fedspend_gold.agency_fy FOR TIMESTAMP AS OF (current_timestamp - interval '1' day)
 WHERE fy >= 2026 GROUP BY 1;
 ```
 
 ## Known limits
 
 - **Deleted transactions** don't appear in the bulk download (they are just gone), so a deletion stays in our data until the next monthly archive rebuild (`ingest.py --force` for the current year, then silver). After that rebuild, clear `silver/contracts_updates/` for loads older than the new archive date.
-- **FY2027 has no CPI factor yet** (`cpi_fy` stops at FY2026), so FY2027 rows have nominal dollars only; `*_fy2026usd` is null for them.
+- **FY2027 CPI is partial:** `cpi_fy` runs through the newest published month, so FY2027's factor comes from the months out so far and firms up as BLS publishes more. The CPI file in `reference/cpi/` must be refreshed for new months (see `ingest/README.md`).
 
 ## Why not Kafka
 

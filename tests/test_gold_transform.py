@@ -112,6 +112,17 @@ def test_fiscal_year_cpi_averages_october_through_september(spark):
     assert cpi[2026]["months"] == 12 and cpi[2026]["to_fy2026_factor"] == pytest.approx(1.0)
 
 
+def test_year_in_progress_gets_a_factor_from_the_months_published_so_far(spark):
+    """Regression: FY2027 rows (October 2026 on, from the nightly refresh) had no FY2026-dollar values."""
+    rows = [(dt.date(2025 if m >= 10 else 2026, m, 1), 300.0) for m in range(1, 13)]  # FY2026 at 300
+    rows += [(dt.date(2026, 10, 1), 303.0)]                                            # FY2027: October only
+    df = spark.createDataFrame(rows, "date date, cpi double")
+    cpi = {r["fy"]: r for r in transform.cpi_fy(df).collect()}
+    assert cpi[2027]["months"] == 1
+    assert cpi[2027]["to_fy2026_factor"] == pytest.approx(300 / 303)
+    assert cpi[2026]["to_fy2026_factor"] == pytest.approx(1.0)
+
+
 def test_real_dollars_scale_by_fiscal_year_factor(cpi):
     factors = {r["fy"]: r["to_fy2026_factor"] for r in cpi.collect()}
     assert factors[2024] == pytest.approx(1.2) and factors[2007] == pytest.approx(1.5)

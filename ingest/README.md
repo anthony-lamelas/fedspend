@@ -33,10 +33,11 @@ scripts/ingest/                                                 copy of these sc
 | `ingest.py` | Per type/year: look up the zip URL (rate-limited API call) → download (resumable) → verify size and CRCs → upload the zip → stream each CSV through `pigz` into S3 → write the manifest. Safe to re-run: finished years are skipped. |
 | `fetch_reference.py` | Downloads the reference sources, keeps the originals, writes one tidy CSV per table. |
 | `bootstrap.sh` | EC2 startup script: installs tools, runs the above, uploads the log, then shuts down (the machine terminates itself). Hard 4-hour safety cutoff. |
+| `refresh_cpi.py` | Monthly: adds newly published CPI months to `reference/cpi/cpi_monthly.csv` (FRED first, the BLS API when FRED is unreachable). Refuses to write if a month would be lost or a past value moves more than 5%. Runs as the Glue Python shell job `fedspend-cpi-refresh`, followed by `fedspend-silver --dataset reference`; the next nightly gold run picks up the new months. |
 | `verify.py` | Compares S3 to the manifests and prints a totals table. |
 | `aws/*.json` | IAM trust policy and the bucket-scoped S3 policy for the machine's role. |
 
-**Known quirk:** FRED (the CPI source) times out for requests from AWS machines. If the CPI table fails on EC2, run it from a laptop instead; it writes to the same S3 location:
+**Known quirk:** FRED (the CPI source) times out for requests from AWS machines. `refresh_cpi.py` falls back to the BLS API (series `CUSR0000SA0`, the same numbers) for the monthly update. For the full history, if `fetch_reference.py` fails on EC2, run it from a laptop instead; it writes to the same S3 location:
 
 ```bash
 AWS_PROFILE=<your-profile> python ingest/fetch_reference.py --bucket fedspend --tables cpi

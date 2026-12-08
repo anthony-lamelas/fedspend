@@ -50,12 +50,20 @@ FROM fedspend_gold.industry_fy
 WHERE fy = 2024 AND obligations > 1e9
 ORDER BY hhi DESC LIMIT 10;
 
--- Iceberg time travel: the table as it was at a past moment (pin the report's numbers)
-SELECT SUM(obligations) FROM fedspend_gold.agency_fy FOR TIMESTAMP AS OF TIMESTAMP '2026-12-01 06:00:00 UTC';
+-- Iceberg time travel: the version the report's numbers were computed on (tag report_2026_12)
+SELECT name, snapshot_id FROM "fedspend_gold"."agency_fy$refs";
+SELECT SUM(obligations) FROM fedspend_gold.agency_fy FOR VERSION AS OF 6137151851984975445;
 
--- Iceberg history: every snapshot (rebuild) of a table
-SELECT * FROM "fedspend_gold"."agency_fy$history";
+-- Iceberg history: the versions still kept
+SELECT made_current_at, snapshot_id FROM "fedspend_gold"."agency_fy$history";
 ```
+
+## Versions kept
+
+Each rebuild writes a full new version of a table. After a run whose checks all pass, the job deletes
+versions older than 36 hours (so tonight's and last night's stay, to undo a bad night), except the
+versions tagged `report_2026_12`: the ones the report's numbers were computed on, kept for good.
+`gold/versions.py` does this; the ML job does the same for `contract_risk_predictions` and `contract_risk_scores`.
 
 ## Rebuilding
 

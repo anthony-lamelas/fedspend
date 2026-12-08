@@ -75,19 +75,22 @@ ORDER BY pct_in_last_week DESC;
 Dollar columns are exact decimals, so dividing one by another rounds to whole numbers. Cast to `DOUBLE`
 first when you compute a ratio or percentage, as above.
 
-**Time travel (Iceberg):** list a table's versions, then query it as of a moment in time:
+**Time travel (Iceberg):** gold keeps each table's versions from the last 36 hours, plus the
+versions tagged `report_2026_12` that the report's numbers were computed on (older versions are
+deleted to save storage; see `gold/versions.py`). Look up a tagged version's id, then query it:
 
 ```sql
-SELECT made_current_at, snapshot_id FROM "fedspend_gold"."agency_fy$history";
+SELECT name, snapshot_id FROM "fedspend_gold"."agency_fy$refs";
 
 SELECT fy, ROUND(SUM(obligations) / 1e9, 1) AS billions
-FROM fedspend_gold.agency_fy FOR TIMESTAMP AS OF TIMESTAMP '2026-12-01 05:10:00 UTC'
+FROM fedspend_gold.agency_fy FOR VERSION AS OF 6137151851984975445   -- the report_2026_12 version
 WHERE fy >= 2024
 GROUP BY fy
 ORDER BY fy;
 ```
 
-Numbers that go into the report should be pinned this way, with the snapshot time noted.
+Numbers that go into the report should be pinned this way, by version id, with the id noted.
+`FOR TIMESTAMP AS OF` still works for times within the last 36 hours.
 
 ## 4. Habits that keep queries cheap and fast
 
