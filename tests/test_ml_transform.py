@@ -157,3 +157,33 @@ def test_smoke_train_and_score_every_award_from_the_test_years(silver_and_gold):
     assert all(r["predicted_value_ratio"] > 0 for r in rows)
     assert 0.0 <= metrics["days_to_termination"]["areaUnderROC"] <= 1.0
     assert metrics["value_ratio"]["test_rows"] > 0 and metrics["value_ratio"]["rmse"] >= 0
+
+
+# ---------------------------------------------------------------- monthly retrain and nightly scoring
+def test_unscored_picks_only_awards_from_the_window_without_a_score(silver_and_gold):
+    _, gold_awards = silver_and_gold
+    feats = glue_ml.scoring_features(gold_awards)
+    scored = feats.filter((F.col("first_fy") >= 2024) & (F.col(transform.KEY) != "CONT_AWD_NEW"))
+    new = transform.unscored(feats, scored, 2024)
+    assert [r[transform.KEY] for r in new.collect()] == ["CONT_AWD_NEW"]
+
+
+def test_monthly_models_are_saved_reloaded_and_score_new_awards_the_same(silver_and_gold, tmp_path,
+                                                                         monkeypatch):
+    contracts, gold_awards = silver_and_gold
+    test_fy = transform.latest_mature_fy(AS_OF)
+    assert test_fy == 2024
+    feats = transform.features(transform.with_termination_type(gold_awards, contracts)).cache()
+    models, metrics = glue_ml.train(feats, AS_OF, test_fy)
+    assert set(models) == set(glue_ml.MODEL_NAMES)
+    assert all(metrics[label]["test_rows"] > 0 for label in transform.LABELS)  # FY2024 awards held out
+
+    monkeypatch.setattr(glue_ml, "model_path", lambda bucket, version, name: str(tmp_path / version / name))
+    glue_ml.save_models(models, "bucket", "2026-12-10")
+    loaded = glue_ml.load_models("bucket", "2026-12-10")
+    new = glue_ml.scoring_features(gold_awards).filter(F.col(transform.KEY) == "CONT_AWD_NEW")
+    before = glue_ml.score_all(models, new).first()
+    after = glue_ml.stamp(glue_ml.score_all(loaded, new), "2026-12-10", dt.datetime(2026, 12, 10, 7)).first()
+    for col in glue_ml.PREDICTION_COLUMNS:
+        assert after[col] == pytest.approx(before[col])
+    assert after["model_version"] == "2026-12-10" and after["scored_at"] == dt.datetime(2026, 12, 10, 7)

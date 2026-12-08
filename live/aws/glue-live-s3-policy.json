@@ -32,6 +32,12 @@
       ]
     },
     {
+      "Sid": "RefreshCpiReference",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::fedspend/reference/cpi/*"
+    },
+    {
       "Sid": "GlueFolderMarkers",
       "Effect": "Allow",
       "Action": ["s3:PutObject", "s3:DeleteObject"],

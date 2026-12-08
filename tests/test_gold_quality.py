@@ -40,9 +40,9 @@ def test_award_rollup_fails_when_an_award_is_missing(txn):
     assert all(ok.values()) and not any(bad.values())
 
 
-def _cpi(spark, drop=()):
+def _cpi(spark, drop=(), extra=()):
     rows = [(dt.date(y if m < 10 else y - 1, m, 1), 100.0) for y in range(2007, 2027) for m in range(1, 13)]
-    rows = [r for r in rows if r[0] not in drop]
+    rows = [r for r in rows if r[0] not in drop] + [(d, 100.0) for d in extra]
     return transform.cpi_fy(spark.createDataFrame(rows, "date date, cpi double"))
 
 
@@ -66,3 +66,9 @@ def test_parse_tables():
     assert glue_gold.parse_tables("cpi_fy, agency_fy") == ["cpi_fy", "agency_fy"]
     with pytest.raises(SystemExit):
         glue_gold.parse_tables("nope")
+
+
+def test_cpi_check_allows_a_year_in_progress_with_few_months(spark):
+    """FY2027 starts in October 2026 and has one or two published months; only 2007-2026 are required."""
+    checks = quality.check_cpi(_cpi(spark, extra=[dt.date(2026, 10, 1)]))
+    assert checks[0]["passed"]

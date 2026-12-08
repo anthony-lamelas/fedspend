@@ -24,13 +24,23 @@ All from what is known on the day of award. The job writes one row per contract 
 
 ## Running
 
-On AWS Glue (job `fedspend-ml`, same settings, role and code package as `fedspend-gold`, script `ml/glue_ml.py`):
+On AWS Glue (job `fedspend-ml`, same settings, role and code package as `fedspend-gold`, script `ml/glue_ml.py`). The job has three modes:
+
+| Mode | When | What it does | Writes |
+|---|---|---|---|
+| `evaluate` (default) | by hand | The published evaluation: train before FY2022, test FY2022 onward | `contract_risk_predictions` (the report's version is tagged `report_2026_12`) |
+| `train` | monthly, the 10th at 07:00 UTC (workflow `fedspend-ml-monthly`) | Moving window: test on the newest fiscal year whose awards all have a two-year outcome, train on every year before it. Saves the models, rescores every award from the test year on | models in `s3://fedspend/gold/_models/<YYYY-MM-DD>/` (old months kept), `gold/_models/latest.json`, `contract_risk_scores` |
+| `score` | nightly, after `fedspend-live-gold` (workflow `fedspend-live`, job `fedspend-ml-score`) | Loads the models `latest.json` points to and scores only awards with no score yet (newly signed contracts) | appends to `contract_risk_scores` |
 
 ```bash
-aws glue start-job-run --job-name fedspend-ml
+aws glue start-job-run --job-name fedspend-ml                                    # evaluate
+aws glue start-job-run --job-name fedspend-ml --arguments '{"--mode":"train"}'
+aws glue start-job-run --job-name fedspend-ml-score                              # --mode score
 ```
 
-It writes `fedspend_gold.contract_risk_predictions` and a report with the test metrics (area under the precision-recall and ROC curves; RMSE, MAE and R² for the value ratio) to `s3://fedspend/_quality/ml/`.
+- `latest.json` moves to the new models only if every check passed, so a bad retrain leaves the nightly scoring on last month's models. To roll back, point `latest.json` at an older dated folder (each holds a `model_info.json` with its window and test metrics).
+- `contract_risk_scores` has the same prediction columns as `contract_risk_predictions`, plus `model_version` (the dated folder) and `scored_at`. A contract keeps the score it got when it was first scored until the next monthly retrain rescores everything. Scores use only award-time features, so later changes to a contract do not change its score.
+- Each run writes a report (test metrics: area under the precision-recall and ROC curves; RMSE, MAE and R² for the value ratio; row counts and checks) to `s3://fedspend/_quality/ml/<mode>-<time>.json`.
 
 On NYU JupyterHub or Dataproc, with copies of the `contract_awards` and silver `contracts` tables and this repo on the Python path:
 
@@ -50,4 +60,4 @@ print(metrics)
 | File | Purpose |
 |---|---|
 | `transform.py` | Pure functions: features, labels, year split, and fit / score / evaluate for each model (unit-tested) |
-| `glue_ml.py` | Glue entry point; `run()` also works in a notebook |
+| `glue_ml.py` | Glue entry point (`--mode evaluate / train / score`); `run()` also works in a notebook |

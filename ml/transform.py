@@ -8,6 +8,8 @@ Everything is predicted only from what is known on the day a contract is awarded
 - when (survival regression): days from award to first termination;
 - how much (linear regression): final value / starting value.
 """
+import datetime as dt
+
 from pyspark.ml import Pipeline, PipelineModel
 from pyspark.ml.classification import LogisticRegression
 from pyspark.ml.evaluation import BinaryClassificationEvaluator, RegressionEvaluator
@@ -105,6 +107,23 @@ def survival_times(feats: DataFrame, as_of) -> DataFrame:
             .withColumn("duration_days",
                         F.greatest(F.datediff(end, F.col("first_action_date")), F.lit(1)).cast("double"))
             .withColumn("event", F.col("first_termination_date").isNotNull().cast("double")))
+
+
+def latest_mature_fy(as_of) -> int:
+    """Newest fiscal year whose awards have all had HORIZON_DAYS to play out by `as_of`.
+
+    The monthly retrain tests on this year and trains on every year before it, so the window moves
+    forward one year each October-ish, once the year's last awards reach two years of age.
+    """
+    fy = as_of.year + (as_of.month >= 10)
+    while dt.date(fy, 9, 30) + dt.timedelta(days=HORIZON_DAYS) > as_of:
+        fy -= 1
+    return fy
+
+
+def unscored(feats: DataFrame, scored: DataFrame, from_fy: int) -> DataFrame:
+    """Awards made from `from_fy` on that have no score yet: what the nightly run scores."""
+    return feats.filter(F.col("first_fy") >= from_fy).join(scored.select(KEY), KEY, "left_anti")
 
 
 def split_by_fy(df: DataFrame, test_from_fy: int):

@@ -45,7 +45,7 @@ MIN_CPI_MONTHS = 11  # BLS never published October 2025 CPI (government shutdown
 
 def check_cpi(cpi: DataFrame) -> list:
     rows = {r["fy"]: r["months"] for r in cpi.collect()}
-    years = list(range(FIRST_FY, LAST_FY + 1))
+    years = list(range(FIRST_FY, LAST_FY + 1))  # a year in progress (after LAST_FY) may have fewer months
     short = {fy: rows.get(fy, 0) for fy in years if rows.get(fy, 0) < 12}
     ok = all(rows.get(fy, 0) >= MIN_CPI_MONTHS for fy in years)
     return [_check(f"cpi_fy: every fiscal year 2007-2026 has at least {MIN_CPI_MONTHS} months", ok,

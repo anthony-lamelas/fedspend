@@ -69,6 +69,7 @@ def main(argv):
     failed = [c for c in report["checks"] if not c["passed"]]
     if failed:
         raise RuntimeError(f"gold data-quality checks failed: {failed}")
+    glue_gold.expire_old_versions(spark, args["tables"])  # only after every check passed
 
 
 if __name__ == "__main__":

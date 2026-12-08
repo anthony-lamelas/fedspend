@@ -8,7 +8,9 @@ Arguments:
 Reads silver Parquet from s3://<bucket>/silver/, writes each table with
 writeTo(...).createOrReplace() (a new Iceberg snapshot per run, so older versions stay queryable),
 re-reads what was written to reconcile it with silver, writes a quality report to
-s3://<bucket>/_quality/gold/<run_id>.json, and fails the job if a hard rule fails.
+s3://<bucket>/_quality/gold/<run_id>.json, and fails the job if a hard rule fails. Only when every
+check passed are old table versions expired (gold/versions.py: the last 36 hours and the report's
+tagged versions are kept).
 
 Glue job settings: --datalake-formats iceberg and
 --conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
@@ -21,7 +23,7 @@ from pyspark import StorageLevel
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
-from gold import quality, transform
+from gold import quality, transform, versions
 
 CATALOG = "glue_catalog"
 DATABASE = "fedspend_gold"
@@ -56,13 +58,27 @@ def build_session(bucket: str) -> SparkSession:
             .getOrCreate())
 
 
-def write_iceberg(df, table: str):
-    writer = (df.writeTo(table_name(table)).using("iceberg")
+def write_iceberg(df, table: str, partition_col: str = None):
+    """Write a new version of `table`; the report's tagged version is protected across the replace."""
+    spark, name = df.sparkSession, table_name(table)
+    before = versions.protect(spark, name, table)
+    writer = (df.writeTo(name).using("iceberg")
               .tableProperty("format-version", "2")
-              .tableProperty("write.parquet.compression-codec", "zstd"))
-    if table in PARTITION_BY:
-        writer = writer.partitionedBy(F.col(PARTITION_BY[table]))
+              .tableProperty("write.parquet.compression-codec", "zstd")
+              .tableProperty("write.metadata.delete-after-commit.enabled", "true")
+              .tableProperty("write.metadata.previous-versions-max", "20"))
+    partition_col = partition_col or PARTITION_BY.get(table)
+    if partition_col:
+        writer = writer.partitionedBy(F.col(partition_col))
     writer.createOrReplace()
+    versions.restore_tags(spark, name, before)
+
+
+def expire_old_versions(spark, tables: list) -> list:
+    """Call only after every check passed: drop versions older than versions.KEEP_HOURS (tags are kept)."""
+    for table in tables:
+        versions.expire(spark, CATALOG, f"{DATABASE}.{table}")
+    return tables
 
 
 def put_json(bucket: str, key: str, obj: dict):
@@ -138,6 +154,7 @@ def main(argv):
     failed = [c for c in report["checks"] if not c["passed"]]
     if failed:
         raise RuntimeError(f"gold data-quality checks failed: {failed}")
+    expire_old_versions(spark, args["tables"])
 
 
 if __name__ == "__main__":
