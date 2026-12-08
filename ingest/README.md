@@ -33,7 +33,7 @@ scripts/ingest/                                                 copy of these sc
 | `ingest.py` | Per type/year: look up the zip URL (rate-limited API call) → download (resumable) → verify size and CRCs → upload the zip → stream each CSV through `pigz` into S3 → write the manifest. Safe to re-run: finished years are skipped. |
 | `fetch_reference.py` | Downloads the reference sources, keeps the originals, writes one tidy CSV per table. |
 | `bootstrap.sh` | EC2 startup script: installs tools, runs the above, uploads the log, then shuts down (the machine terminates itself). Hard 4-hour safety cutoff. |
-| `refresh_cpi.py` | Monthly: adds newly published CPI months to `reference/cpi/cpi_monthly.csv` (FRED first, the BLS API when FRED is unreachable). Refuses to write if a month would be lost or a past value moves more than 5%. Runs as the Glue Python shell job `fedspend-cpi-refresh`, followed by `fedspend-silver --dataset reference`; the next nightly gold run picks up the new months. |
+| `refresh_cpi.py` | Monthly: adds newly published CPI months to `reference/cpi/cpi_monthly.csv` (FRED first, the BLS API when FRED is unreachable). Refuses to write if a month would be lost or a past value moves more than 5%. Runs on the 20th of each month at 08:00 UTC (Glue workflow `fedspend-cpi-monthly`): the Python shell job `fedspend-cpi-refresh`, then `fedspend-silver --dataset reference`. The next nightly gold run picks up the new months. |
 | `verify.py` | Compares S3 to the manifests and prints a totals table. |
 | `aws/*.json` | IAM trust policy and the bucket-scoped S3 policy for the machine's role. |
 
