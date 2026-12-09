@@ -2,7 +2,7 @@
 # Exact versions so CI is reproducible; Dependabot (.github/dependabot.yml) proposes updates.
 pytest==8.4.2
 ruff==0.17.6
-pyspark==3.5.10
+pyspark==4.3.0
 pandas==2.3.3
 openpyxl==3.1.5
 xlrd==2.0.2
