@@ -1,4 +1,6 @@
 # --- Data: never commit raw or processed data (it lives in S3) ---
+*.xlsx
+*.xls
 data/
 *.zip
 *.csv
@@ -10,6 +12,7 @@ data/
 
 # ...except tiny hand-made test fixtures, which must be committed for CI
 !tests/fixtures/**/*.csv
+!tests/fixtures/**/*.xlsx
 
 # --- Credentials and local config ---
 .env
@@ -40,6 +43,9 @@ metastore_db/
 derby.log
 *.log
 *.err
+*.out
+# exploration outputs were reviewed and scrubbed of NetIDs and paths
+!exploration/*.out
 .DS_Store
 Thumbs.db
 .idea/

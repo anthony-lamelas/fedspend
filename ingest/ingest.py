@@ -22,6 +22,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -29,6 +30,7 @@ import tempfile
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -37,6 +39,9 @@ LIST_API = "https://api.usaspending.gov/api/v2/bulk_download/list_monthly_files/
 USER_AGENT = "fedspend-class-project/1.0 (bulk archive ingest; low request rate)"
 API_MIN_INTERVAL_S = 3.0          # at most one listing call every 3 seconds
 BACKOFF_S = [10, 20, 40, 80, 160]  # waits between retries of a failed listing call
+
+DOWNLOAD_DOMAIN = "usaspending.gov"
+_SAFE_ZIP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._()-]*\.zip")
 
 _api_lock = threading.Lock()
 _last_api_call = [0.0]
@@ -59,6 +64,19 @@ def run(cmd, **kw):
 
 
 # ---------------------------------------------------------------- USAspending API
+def check_download(file_name, url):
+    """Refuse a listed file unless it is a plain .zip name served over https from usaspending.gov.
+
+    The name becomes a local path and an S3 key and the link is fetched, so neither is trusted blindly.
+    """
+    if not _SAFE_ZIP_NAME.fullmatch(file_name or ""):
+        raise ValueError(f"unexpected file name from USAspending: {file_name!r}")
+    parts = urllib.parse.urlsplit(url or "")
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or not (host == DOWNLOAD_DOMAIN or host.endswith("." + DOWNLOAD_DOMAIN)):
+        raise ValueError(f"unexpected download link from USAspending: {url!r}")
+
+
 def list_full_file(award_type, fy):
     """Return (file_name, url) of the 'Full' archive zip for one type/year, or None if none exists."""
     body = json.dumps({"agency": "all", "fiscal_year": fy, "type": award_type}).encode()
@@ -185,16 +203,18 @@ def _ingest_unit(award_type, fy, args, manifest_key):
               "started_utc": dt.datetime.utcnow().isoformat() + "Z", "status": "in_progress"}
     s3_put_json(args.bucket, manifest_key, record)
 
-    local = os.path.join(args.workdir, file_name)
+    local = os.path.join(args.workdir, os.path.basename(file_name))
     try:
+        check_download(file_name, url)
         # 1. download in ONE request (headers captured with -D, no separate HEAD) and verify
         log(f"{award_type} FY{fy}: downloading {file_name}")
         headers_file = local + ".headers"
         t0 = time.time()
         if os.path.exists(local):
             os.unlink(local)
-        run(["curl", "-fSL", "--retry", "3", "--retry-delay", "60", "--connect-timeout", "30",
-             "-A", USER_AGENT, "-D", headers_file, "-o", local, url])
+        run(["curl", "-fSL", "--proto", "=https", "--proto-redir", "=https",  # https only, redirects too
+             "--retry", "3", "--retry-delay", "60", "--connect-timeout", "30", "-A", USER_AGENT,
+             "-D", headers_file, "-o", local, url])
         with open(headers_file) as f:
             expected = parse_content_length(f.read(), url)
         os.unlink(headers_file)
@@ -221,8 +241,8 @@ def _ingest_unit(award_type, fy, args, manifest_key):
                 "set -o pipefail; "
                 f"unzip -p {shlex.quote(local)} {shlex.quote(info.filename)} "
                 f"| tee >(wc -l > {shlex.quote(count_file)}) "
-                f"| pigz -{args.gzip_level} -p {args.pigz_threads} "
-                f"| aws s3 cp - s3://{args.bucket}/{csv_key} --only-show-errors "
+                f"| pigz -{int(args.gzip_level)} -p {int(args.pigz_threads)} "
+                f"| aws s3 cp - {shlex.quote(f's3://{args.bucket}/{csv_key}')} --only-show-errors "
                 f"--expected-size {info.file_size} --content-type text/csv --content-encoding gzip"
             )
             t1 = time.time()

@@ -172,7 +172,7 @@ def test_ingest_one_records_failure_in_manifest(monkeypatch, tmp_path):
     writes = []
     monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
     monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: writes.append(dict(obj)))
-    monkeypatch.setattr(ingest, "list_full_file", lambda t, fy: ("FY2024_X_Full_1.zip", "https://x/FY2024.zip"))
+    monkeypatch.setattr(ingest, "list_full_file", lambda t, fy: ("FY2024_X_Full_1.zip", "https://files.usaspending.gov/award_data_archive/FY2024_X_Full_1.zip"))
 
     def broken_download(cmd):
         raise RuntimeError("command failed (22): curl ... server returned 403")
@@ -251,3 +251,41 @@ def test_pause_is_honored_after_a_year_but_not_once_breaker_opens(monkeypatch, b
     ingest.ingest_one("contracts", 2017, _args(pause_seconds=180))
     ingest.ingest_one("contracts", 2018, _args(pause_seconds=180))  # opens the breaker
     assert sleeps == [180]  # paused after the first failure, not after the one that opened it
+
+
+# ---------------------------------------------------------------- download checks
+@pytest.mark.parametrize("name, url", [
+    ("FY2024_All_Contracts_Full_20261106.zip",
+     "https://files.usaspending.gov/award_data_archive/FY2024_All_Contracts_Full_20261106.zip"),
+    ("FY(All)_All_Contracts_Delta_20261106.zip", "https://usaspending.gov/x.zip"),
+])
+def test_check_download_accepts_usaspending_archive_files(name, url):
+    ingest.check_download(name, url)
+
+
+@pytest.mark.parametrize("name, url", [
+    ("../etc/cron.d/x.zip", "https://files.usaspending.gov/a.zip"),     # path traversal
+    ("x.zip; rm -rf /", "https://files.usaspending.gov/a.zip"),       # shell characters
+    ("-rf.zip", "https://files.usaspending.gov/a.zip"),               # looks like an option
+    ("data.csv", "https://files.usaspending.gov/a.zip"),              # not a zip
+    (None, "https://files.usaspending.gov/a.zip"),
+    ("a.zip", "http://files.usaspending.gov/a.zip"),                  # not https
+    ("a.zip", "https://evil.example/a.zip"),                          # other host
+    ("a.zip", "https://usaspending.gov.evil.example/a.zip"),          # look-alike host
+    ("a.zip", "file:///etc/passwd"),
+    ("a.zip", None),
+])
+def test_check_download_rejects_unexpected_names_and_links(name, url):
+    with pytest.raises(ValueError):
+        ingest.check_download(name, url)
+
+
+def test_ingest_one_refuses_a_link_off_usaspending_without_downloading(monkeypatch, tmp_path, breaker):
+    writes, commands = [], []
+    monkeypatch.setattr(ingest, "s3_get_json", lambda bucket, key: None)
+    monkeypatch.setattr(ingest, "s3_put_json", lambda bucket, key, obj: writes.append(dict(obj)))
+    monkeypatch.setattr(ingest, "list_full_file", lambda t, fy: ("FY2024_X_Full_1.zip", "https://evil.example/x.zip"))
+    monkeypatch.setattr(ingest, "run", lambda cmd: commands.append(cmd))
+    result = ingest.ingest_one("contracts", 2024, _args(workdir=str(tmp_path)))
+    assert result["status"] == "failed" and "unexpected download link" in result["error"]
+    assert commands == []

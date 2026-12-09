@@ -39,6 +39,8 @@ import urllib.request
 import zipfile
 
 API = "https://api.usaspending.gov/api/v2"
+DOWNLOAD_DOMAIN = "usaspending.gov"
+SAFE_ZIP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._()-]*\.zip")
 DOWNLOAD_API = API + "/bulk_download/awards/"
 STATUS_API = API + "/download/status"
 USER_AGENT = "fedspend-class-project/1.0 (nightly changes; low request rate)"
@@ -199,6 +201,19 @@ def wait_for_file(file_name, poll_s=POLL_S, max_poll_s=MAX_POLL_S, timeout_s=GEN
         wait = min(wait * 2, max_poll_s)
 
 
+def check_download(file_name, url):
+    """Refuse a file unless it is a plain .zip name served over https from usaspending.gov.
+
+    The name becomes a local path and the link is fetched, so neither is trusted blindly.
+    """
+    if not SAFE_ZIP_NAME.fullmatch(file_name or ""):
+        raise ValueError(f"unexpected file name from USAspending: {file_name!r}")
+    parts = urllib.parse.urlsplit(url or "")
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or not (host == DOWNLOAD_DOMAIN or host.endswith("." + DOWNLOAD_DOMAIN)):
+        raise ValueError(f"unexpected download link from USAspending: {url!r}")
+
+
 def download(url, dest, attempts=4):
     """Download to `dest`, resuming after a dropped connection; check the size and every member's CRC.
 
@@ -307,6 +322,7 @@ def fetch(start, end, load_date, store, workdir):
         status = wait_for_file(requested["file_name"])
         rows = int(status.get("total_rows") or 0)
         log(f"{requested['file_name']} ready, {rows:,} rows")
+        check_download(requested["file_name"], status.get("file_url"))
         zip_path = os.path.join(workdir, requested["file_name"])
         zip_bytes = download(status["file_url"], zip_path)
         members = land_zip(zip_path, load_date, store, workdir)
