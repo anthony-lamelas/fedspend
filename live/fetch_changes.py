@@ -14,6 +14,9 @@ Window: from (last day loaded - lookback + 1) to yesterday (UTC). USAspending ke
 recent days for a while (the newest day is nearly empty at first), so each run pulls the last
 `--lookback-days` days again. The silver step keeps only the newest version of each transaction,
 so the overlap is harmless. A long gap is caught up over several runs, at most `--max-days` each.
+The last day loaded never passes the newest `last_modified_date` actually received: when USAspending
+falls behind (its refresh paused 4-8 Dec 2026), the days it has not published yet stay in the next
+window instead of slipping out of the lookback.
 
 Runs as an AWS Glue Python shell job (Python 3.9: standard library + boto3) or on any machine with
 AWS credentials. It writes only under raw/changes/ and _live/.
@@ -24,8 +27,10 @@ Examples:
   python3 live/fetch_changes.py --bucket fedspend --since 2026-11-01   # backfill from a given day
 """
 import argparse
+import csv
 import datetime as dt
 import gzip
+import io
 import json
 import os
 import re
@@ -41,6 +46,7 @@ import zipfile
 API = "https://api.usaspending.gov/api/v2"
 DOWNLOAD_DOMAIN = "usaspending.gov"
 SAFE_ZIP_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._()-]*\.zip")
+DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 DOWNLOAD_API = API + "/bulk_download/awards/"
 STATUS_API = API + "/download/status"
 USER_AGENT = "fedspend-class-project/1.0 (nightly changes; low request rate)"
@@ -97,13 +103,40 @@ def plan_window(today, loaded_through=None, since=None, lookback_days=7, max_day
     return start, min(end, start + dt.timedelta(days=max_days - 1))
 
 
-def next_mark(loaded_through, start, end):
-    """High-water mark after loading start..end: moves only forward, and only over a contiguous range."""
+def next_mark(loaded_through, start, end, newest):
+    """High-water mark after loading start..end, given `newest`, the day of the newest record received.
+
+    The mark is the last day the data actually reaches: min(end, newest). It only changes when the
+    window covers the current mark without a gap, so an old backfill never moves it. When USAspending
+    is behind, the mark can step back to the newest day it has published, so those days are asked for
+    again. A load with no rows (`newest` None) leaves the mark where it was.
+    """
+    if newest is None:
+        return loaded_through if loaded_through is not None else start - dt.timedelta(days=1)
+    reached = min(end, newest)
     if loaded_through is None:
-        return end
-    if start <= loaded_through + dt.timedelta(days=1) and end > loaded_through:
-        return end
+        return reached
+    if start <= loaded_through + dt.timedelta(days=1) and end >= loaded_through:
+        return reached
     return loaded_through
+
+
+def newest_modified_day(lines):
+    """Day of the newest `last_modified_date` in a contracts CSV (iterable of text lines), or None if no rows.
+
+    Uses the csv module, so quoted fields with line breaks are read as one record.
+    """
+    csv.field_size_limit(1 << 24)  # description fields can be long
+    reader = csv.reader(lines)
+    header = next(reader, None) or []
+    if "last_modified_date" not in header:
+        raise RuntimeError("contracts CSV has no last_modified_date column")
+    col, newest = header.index("last_modified_date"), None
+    for row in reader:
+        value = row[col][:10] if len(row) > col else ""
+        if DAY.fullmatch(value) and (newest is None or value > newest):
+            newest = value
+    return parse_date(newest) if newest else None
 
 
 def archive_start(manifest):
@@ -299,10 +332,14 @@ def land_zip(zip_path, load_date, store, workdir):
             gz_path = os.path.join(workdir, base + ".gz")
             with z.open(name) as src, gzip.open(gz_path, "wb", compresslevel=6) as dst:
                 shutil.copyfileobj(src, dst, 1 << 20)
+            with z.open(name) as raw:
+                newest = newest_modified_day(io.TextIOWrapper(raw, encoding="utf-8-sig", errors="replace",
+                                                              newline=""))
             key = prefix + base + ".gz"
             store.upload_file(gz_path, key)
             out.append({"name": name, "uncompressed_bytes": z.getinfo(name).file_size,
-                        "gzip_bytes": os.path.getsize(gz_path), "s3_key": key})
+                        "gzip_bytes": os.path.getsize(gz_path), "s3_key": key,
+                        "newest_modified": newest.isoformat() if newest else None})
             os.unlink(gz_path)
     return out
 
@@ -328,8 +365,9 @@ def fetch(start, end, load_date, store, workdir):
         members = land_zip(zip_path, load_date, store, workdir)
         if rows and not members:
             raise RuntimeError(f"{requested['file_name']} has {rows} rows but no contracts CSV")
+        newest = max((m["newest_modified"] for m in members if m["newest_modified"]), default=None)
         record.update({"status": "landed", "file_name": requested["file_name"], "rows": rows,
-                       "zip_bytes": zip_bytes, "members": members,
+                       "zip_bytes": zip_bytes, "members": members, "newest_modified": newest,
                        "finished_utc": dt.datetime.now(dt.timezone.utc).isoformat()})
         store.put_json(manifest_key, record)
         log(f"landed {len(members)} file(s) under {changes_prefix(load_date)}")
@@ -368,8 +406,13 @@ def run(args, store, today):
         record = fetch(start, end, load_date, store, workdir)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
-    mark = next_mark(loaded, start, end)
+    newest = parse_date(record["newest_modified"]) if record.get("newest_modified") else None
+    mark = next_mark(loaded, start, end, newest)
+    if newest is None or newest < end:
+        log(f"USAspending data reaches only {newest} (window ends {end}); loaded through {mark}, "
+            f"so the missing days are asked for again next run")
     state = {"loaded_through": mark.isoformat(), "last_window": [start.isoformat(), end.isoformat()],
+             "newest_modified": record.get("newest_modified"),
              "last_load_date": load_date, "last_rows": record["rows"],
              "updated_utc": dt.datetime.now(dt.timezone.utc).isoformat()}
     store.put_json(STATE_KEY, state)
