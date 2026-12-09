@@ -8,10 +8,20 @@
       "Resource": "arn:aws:s3:::fedspend"
     },
     {
-      "Sid": "ReadWriteProjectObjects",
+      "Sid": "ReadProjectObjects",
       "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Action": ["s3:GetObject"],
       "Resource": "arn:aws:s3:::fedspend/*"
+    },
+    {
+      "Sid": "WriteIngestOutputsOnly",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": [
+        "arn:aws:s3:::fedspend/raw/*",
+        "arn:aws:s3:::fedspend/reference/*",
+        "arn:aws:s3:::fedspend/_ingest/*"
+      ]
     }
   ]
 }

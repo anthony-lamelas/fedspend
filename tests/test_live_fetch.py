@@ -290,7 +290,8 @@ def fake_usaspending(monkeypatch):
         return {"file_name": f"req{len(requests)}.zip"}
 
     def wait_for_file(name):
-        return {"status": "finished", "file_url": name, "total_rows": 1}
+        return {"status": "finished", "file_url": f"https://files.usaspending.gov/generated_downloads/{name}",
+                "total_rows": 1}
 
     def download(url, dest):
         with open(dest, "wb") as f:
@@ -353,3 +354,29 @@ def test_up_to_date_run_does_nothing(fake_usaspending):
 def test_glue_arguments_we_do_not_know_are_ignored():
     args = fc.parse_args(["--bucket", "fedspend", "--JOB_ID", "j_1", "--scriptLocation", "s3://x"])
     assert args.bucket == "fedspend" and args.lookback_days == 7
+
+
+def test_check_download_accepts_usaspending_generated_files():
+    fc.check_download("All_PrimeTransactions_2026-12-08_H11M00S59519100.zip",
+                      "https://files.usaspending.gov/generated_downloads/All_PrimeTransactions_2026-12-08_H11M00S59519100.zip")
+
+
+@pytest.mark.parametrize("name, url", [
+    ("../../tmp/x.zip", "https://files.usaspending.gov/x.zip"),
+    ("x.zip", "http://files.usaspending.gov/x.zip"),
+    ("x.zip", "https://usaspending.gov.evil.example/x.zip"),
+    ("x.zip", None),
+])
+def test_check_download_rejects_unexpected_names_and_links(name, url):
+    with pytest.raises(ValueError):
+        fc.check_download(name, url)
+
+
+def test_run_refuses_a_file_link_off_usaspending_and_keeps_state(fake_usaspending, monkeypatch):
+    monkeypatch.setattr(fc, "wait_for_file", lambda name: {"status": "finished", "file_url": "https://evil.example/x.zip",
+                                                           "total_rows": 1})
+    store = FakeStore({fc.STATE_KEY: json.dumps({"loaded_through": "2026-12-04"})})
+    with pytest.raises(ValueError):
+        fc.run(_args(), store, D(2026, 12, 6))
+    assert store.get_json(fc.STATE_KEY)["loaded_through"] == "2026-12-04"
+    assert store.get_json("_live/manifest/contracts_2026-12-06.json")["status"] == "failed"

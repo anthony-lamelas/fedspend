@@ -32,12 +32,12 @@ if [ "$RUN_REFERENCE" = "yes" ]; then
   # Never pip-install into the system Python: Amazon Linux's AWS CLI runs on it and breaks.
   python3 -m venv /opt/venv || { dnf install -y -q python3-pip >/dev/null && python3 -m venv /opt/venv; }
   /opt/venv/bin/pip install -q --upgrade pip
-  /opt/venv/bin/pip install -q pandas openpyxl xlrd
+  /opt/venv/bin/pip install -q pandas==2.2.3 openpyxl==3.1.5 xlrd==2.0.2  # pinned: this runs as root with the bucket role
   /opt/venv/bin/python /opt/fedspend/fetch_reference.py --bucket "$BUCKET" || STATUS=1
 fi
 aws --version || { echo "AWS CLI is broken; aborting"; exit 1; }
-# shellcheck disable=SC2086
-python3 /opt/fedspend/ingest.py --bucket "$BUCKET" --workdir /data/ingest $INGEST_ARGS || STATUS=1
+read -r -a INGEST_ARGV <<< "$INGEST_ARGS"   # split into words without glob expansion
+python3 /opt/fedspend/ingest.py --bucket "$BUCKET" --workdir /data/ingest "${INGEST_ARGV[@]}" || STATUS=1
 
 echo "== $RUN_ID finished with status $STATUS"
 exit $STATUS

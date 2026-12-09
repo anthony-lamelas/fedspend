@@ -1,7 +1,8 @@
 # Development and CI dependencies. Install with:  pip install -r requirements-dev.txt
-pytest>=8,<9
-ruff>=0.6
-pyspark==3.5.*
-pandas>=2,<3
-openpyxl>=3.1
-xlrd>=2.0
+# Exact versions so CI is reproducible; Dependabot (.github/dependabot.yml) proposes updates.
+pytest==8.4.2
+ruff==0.17.6
+pyspark==3.5.10
+pandas==2.3.3
+openpyxl==3.1.5
+xlrd==2.0.2
