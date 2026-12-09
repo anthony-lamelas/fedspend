@@ -1,6 +1,6 @@
 # Development and CI dependencies. Install with:  pip install -r requirements-dev.txt
 # Exact versions so CI is reproducible; Dependabot (.github/dependabot.yml) proposes updates.
-pytest==8.4.2
+pytest==9.2.0
 ruff==0.17.6
 pyspark==3.5.10
 pandas==2.3.3
