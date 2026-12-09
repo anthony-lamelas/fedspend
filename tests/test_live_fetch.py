@@ -48,14 +48,50 @@ def test_window_settings_that_could_never_make_progress_are_rejected(lookback, m
         fc.plan_window(D(2026, 12, 6), since=D(2026, 12, 1), lookback_days=lookback, max_days=max_days)
 
 
-@pytest.mark.parametrize("loaded, start, end, expected", [
-    (None, D(2026, 11, 1), D(2026, 11, 30), D(2026, 11, 30)),          # first load
-    (D(2026, 12, 4), D(2026, 11, 28), D(2026, 12, 5), D(2026, 12, 5)),  # nightly: overlaps, moves on
-    (D(2026, 12, 5), D(2026, 11, 1), D(2026, 11, 10), D(2026, 12, 5)),  # old backfill: never moves back
-    (D(2026, 12, 1), D(2026, 12, 4), D(2026, 12, 5), D(2026, 12, 1)),   # gap before start: don't skip it
+@pytest.mark.parametrize("loaded, start, end, newest, expected", [
+    (None, D(2026, 11, 1), D(2026, 11, 30), D(2026, 11, 30), D(2026, 11, 30)),  # first load
+    (D(2026, 12, 4), D(2026, 11, 28), D(2026, 12, 5), D(2026, 12, 5), D(2026, 12, 5)),  # nightly: moves on
+    (D(2026, 12, 5), D(2026, 11, 1), D(2026, 11, 10), D(2026, 11, 10), D(2026, 12, 5)),  # old backfill
+    (D(2026, 12, 1), D(2026, 12, 4), D(2026, 12, 5), D(2026, 12, 5), D(2026, 12, 1)),  # gap before start
 ])
-def test_high_water_mark_moves_only_forward_over_contiguous_days(loaded, start, end, expected):
-    assert fc.next_mark(loaded, start, end) == expected
+def test_high_water_mark_moves_over_contiguous_days_and_ignores_old_backfills(loaded, start, end, newest,
+                                                                              expected):
+    assert fc.next_mark(loaded, start, end, newest) == expected
+
+
+def test_mark_stops_at_the_newest_record_when_usaspending_is_behind():
+    # 9 Dec 2026: window 1-8 Dec, but USAspending's data still ended on 4 Dec
+    assert fc.next_mark(D(2026, 12, 7), D(2026, 12, 1), D(2026, 12, 8), D(2026, 12, 4)) == D(2026, 12, 4)
+
+
+def test_mark_steps_back_to_the_newest_record_so_unpublished_days_are_requested_again():
+    # the mark had already run ahead to 8 Dec while the data stopped at 4 Dec
+    assert fc.next_mark(D(2026, 12, 8), D(2026, 12, 2), D(2026, 12, 9), D(2026, 12, 4)) == D(2026, 12, 4)
+    start, _ = fc.plan_window(D(2026, 12, 11), loaded_through=D(2026, 12, 4))
+    assert start <= D(2026, 12, 4)  # the next window still covers the last published day
+
+
+def test_load_with_no_rows_leaves_the_mark_where_it_was():
+    assert fc.next_mark(D(2026, 12, 7), D(2026, 12, 1), D(2026, 12, 8), None) == D(2026, 12, 7)
+    assert fc.next_mark(None, D(2026, 12, 1), D(2026, 12, 8), None) == D(2026, 11, 30)
+
+
+def test_newest_modified_day_reads_the_latest_date_across_multiline_records():
+    text = ('contract_transaction_unique_key,transaction_description,last_modified_date\n'
+            'T1,"short",2026-12-03 10:00:00\n'
+            'T2,"two\nlines, with a 2026-12-09 date",2026-12-04 00:04:33.123\n'
+            'T3,"bad date",not-a-date\n'
+            'T4,"blank",\n')
+    assert fc.newest_modified_day(io.StringIO(text, newline="")) == D(2026, 12, 4)
+
+
+def test_newest_modified_day_is_none_for_a_file_with_only_a_header():
+    assert fc.newest_modified_day(io.StringIO("last_modified_date\n")) is None
+
+
+def test_newest_modified_day_fails_loudly_without_the_column():
+    with pytest.raises(RuntimeError, match="last_modified_date"):
+        fc.newest_modified_day(io.StringIO("contract_transaction_unique_key\nT1\n"))
 
 
 # ---------------------------------------------------------------- small helpers
@@ -259,13 +295,16 @@ class FakeStore:
 def test_land_zip_gzips_contract_members_and_replaces_an_earlier_landing(tmp_path):
     zpath = tmp_path / "x.zip"
     zpath.write_bytes(_zip_bytes({
-        "All_Contracts_PrimeTransactions_X_1.csv": "contract_transaction_unique_key\nT1\n",
+        "All_Contracts_PrimeTransactions_X_1.csv": "contract_transaction_unique_key,last_modified_date\n"
+                                                   "T1,2026-12-05 08:00:00\n",
         "All_Assistance_PrimeTransactions_X_1.csv": "assistance_transaction_unique_key\nA1\n"}))
     store = FakeStore({"raw/changes/contracts/load_date=2026-12-06/stale.csv.gz": b"old"})
     out = fc.land_zip(str(zpath), "2026-12-06", store, str(tmp_path))
     key = "raw/changes/contracts/load_date=2026-12-06/All_Contracts_PrimeTransactions_X_1.csv.gz"
     assert [m["s3_key"] for m in out] == [key]
-    assert gzip.decompress(store.objects[key]).decode() == "contract_transaction_unique_key\nT1\n"
+    assert out[0]["newest_modified"] == "2026-12-05"
+    assert gzip.decompress(store.objects[key]).decode() == \
+        "contract_transaction_unique_key,last_modified_date\nT1,2026-12-05 08:00:00\n"
     assert "raw/changes/contracts/load_date=2026-12-06/stale.csv.gz" not in store.objects
 
 
@@ -294,8 +333,11 @@ def fake_usaspending(monkeypatch):
                 "total_rows": 1}
 
     def download(url, dest):
+        # complete data: the newest record was modified on the last day asked for (end_date is exclusive)
+        last_day = D.fromisoformat(requests[-1]["filters"]["date_range"]["end_date"]) - dt.timedelta(days=1)
         with open(dest, "wb") as f:
-            f.write(_zip_bytes({"All_Contracts_PrimeTransactions_X_1.csv": "k\nv\n"}))
+            f.write(_zip_bytes({"All_Contracts_PrimeTransactions_X_1.csv":
+                                f"k,last_modified_date\nv,{last_day} 09:00:00\n"}))
         return 10
 
     monkeypatch.setattr(fc, "api_call", api_call)
@@ -311,6 +353,22 @@ def test_run_lands_the_window_then_moves_the_high_water_mark(fake_usaspending):
     m = store.get_json("_live/manifest/contracts_2026-12-06.json")
     assert m["status"] == "landed" and m["window"] == ["2026-11-28", "2026-12-05"]
     assert any(k.startswith("raw/changes/contracts/load_date=2026-12-06/") for k in store.objects)
+
+
+def test_run_marks_only_as_far_as_usaspending_data_reaches(fake_usaspending, monkeypatch):
+    def stale_download(url, dest):  # USAspending's files still end on 4 Dec
+        with open(dest, "wb") as f:
+            f.write(_zip_bytes({"All_Contracts_PrimeTransactions_X_1.csv":
+                                "k,last_modified_date\nv,2026-12-04 00:04:33\n"}))
+        return 10
+    monkeypatch.setattr(fc, "download", stale_download)
+    store = FakeStore({fc.STATE_KEY: json.dumps({"loaded_through": "2026-12-08"})})
+    fc.run(_args(), store, D(2026, 12, 10))
+    state = store.get_json(fc.STATE_KEY)
+    assert state["loaded_through"] == "2026-12-04" and state["newest_modified"] == "2026-12-04"
+    assert store.get_json("_live/manifest/contracts_2026-12-10.json")["newest_modified"] == "2026-12-04"
+    # the next night's window still starts on or before 4 Dec
+    assert fc.plan_window(D(2026, 12, 11), loaded_through=D(2026, 12, 4))[0] <= D(2026, 12, 4)
 
 
 def test_first_run_starts_a_lookback_before_the_archive_build_date(fake_usaspending):
