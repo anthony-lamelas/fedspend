@@ -241,10 +241,26 @@ def check_download(file_name, url):
     """
     if not SAFE_ZIP_NAME.fullmatch(file_name or ""):
         raise ValueError(f"unexpected file name from USAspending: {file_name!r}")
+    check_link(url)
+
+
+def check_link(url):
+    """Refuse a link unless it is https on usaspending.gov (or a subdomain)."""
     parts = urllib.parse.urlsplit(url or "")
     host = (parts.hostname or "").lower()
     if parts.scheme != "https" or not (host == DOWNLOAD_DOMAIN or host.endswith("." + DOWNLOAD_DOMAIN)):
         raise ValueError(f"unexpected download link from USAspending: {url!r}")
+
+
+class UsaspendingRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to another https link on usaspending.gov (no downgrade, no other host)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_link(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_download_opener = urllib.request.build_opener(UsaspendingRedirects)
 
 
 def download(url, dest, attempts=4):
@@ -259,7 +275,7 @@ def download(url, dest, attempts=4):
             headers["Range"] = f"bytes={have}-"
         try:
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=300) as r:
+            with _download_opener.open(req, timeout=300) as r:
                 resumed = bool(have) and getattr(r, "status", 200) == 206
                 expected = total_size(r.headers, have if resumed else 0)
                 with open(dest, "ab" if resumed else "wb") as f:

@@ -6,6 +6,7 @@ import gzip
 import io
 import json
 import urllib.error
+import urllib.request
 import zipfile
 
 import pytest
@@ -255,7 +256,7 @@ def test_download_resumes_after_a_dropped_connection(monkeypatch, sleeps, tmp_pa
         start = int(req.get_header("Range").split("=")[1].rstrip("-"))
         return _Body(data[start:], status=206,
                      headers=_headers(Content_Range=f"bytes {start}-{len(data) - 1}/{len(data)}"))
-    monkeypatch.setattr(fc.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(fc._download_opener, "open", fake)
     dest = tmp_path / "x.zip"
     assert fc.download("https://files.example/x.zip", str(dest)) == len(data)
     assert seen == [None, f"bytes={half}-"]
@@ -265,7 +266,7 @@ def test_download_resumes_after_a_dropped_connection(monkeypatch, sleeps, tmp_pa
 def test_download_starts_over_when_the_file_is_corrupt(monkeypatch, sleeps, tmp_path):
     good = _zip_bytes({"a.csv": "x\n"})
     replies = [_Body(b"not a zip at all"), _Body(good)]
-    monkeypatch.setattr(fc.urllib.request, "urlopen", lambda req, timeout: replies.pop(0))
+    monkeypatch.setattr(fc._download_opener, "open", lambda req, timeout: replies.pop(0))
     dest = tmp_path / "x.zip"
     assert fc.download("https://files.example/x.zip", str(dest)) == len(good)
     assert dest.read_bytes() == good
@@ -428,6 +429,24 @@ def test_check_download_accepts_usaspending_generated_files():
 def test_check_download_rejects_unexpected_names_and_links(name, url):
     with pytest.raises(ValueError):
         fc.check_download(name, url)
+
+
+@pytest.mark.parametrize("target", [
+    "http://files.usaspending.gov/x.zip",
+    "https://evil.example/x.zip",
+    "https://usaspending.gov.evil.example/x.zip",
+])
+def test_download_refuses_a_redirect_off_usaspending_or_to_http(target):
+    req = urllib.request.Request("https://files.usaspending.gov/x.zip")
+    with pytest.raises(ValueError):
+        fc.UsaspendingRedirects().redirect_request(req, None, 302, "Found", {}, target)
+
+
+def test_download_follows_a_redirect_within_usaspending():
+    req = urllib.request.Request("https://files.usaspending.gov/x.zip")
+    new = fc.UsaspendingRedirects().redirect_request(req, None, 302, "Found", {},
+                                                     "https://www.usaspending.gov/y.zip")
+    assert new.full_url == "https://www.usaspending.gov/y.zip"
 
 
 def test_run_refuses_a_file_link_off_usaspending_and_keeps_state(fake_usaspending, monkeypatch):
